@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión • ParkPulse</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            background-color: #FFFFFF;
+            color: #0F172A;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ==================== PANEL IZQUIERDO ==================== */
+        .left-panel {
+            width: 45%;
+            background: linear-gradient(155deg, #EAF0FE 0%, #E6F3FB 50%, #D3F1E2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 2rem 2.5rem;
+            border-right: 1px solid #E2E8F0;
+        }
+
+        .left-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.45rem 0.95rem;
+            border-radius: 999px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            color: #334155;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-decoration: none;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-back:hover {
+            background-color: #FFFFFF;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.85rem;
+            border-radius: 999px;
+            background-color: #D6F5E7;
+            border: 1px solid #B7EBD4;
+            color: #059669;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: #10B981;
+        }
+
+        /* Bloque Central de Marca */
+        .left-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .brand-row {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .brand-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 15px;
+            background-color: #0F172A;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+        }
+
+        .brand-text {
+            text-align: left;
+        }
+
+        .brand-text h1 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #0F172A;
+            line-height: 1.05;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-text span {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            color: #0284C7;
+            text-transform: uppercase;
+            margin-top: 0.2rem;
+        }
+
+        .hero-quote {
+            font-size: 1.48rem;
+            font-weight: 800;
+            color: #0F172A;
+            line-height: 1.25;
+            letter-spacing: -0.015em;
+        }
+
+        .hero-desc {
+            margin-top: 0.85rem;
+            font-size: 0.86rem;
+            color: #475569;
+            line-height: 1.55;
+            max-width: 350px;
+        }
+
+        /* Tarjeta SSL / Sensor */
+        .security-card {
+            margin-top: 2rem;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(8px);
+            border: 1px solid #FFFFFF;
+            border-radius: 18px;
+            padding: 1rem 1.2rem;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+            text-align: left;
+        }
+
+        .security-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .security-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .shield-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background-color: #E8F0FE;
+            color: #2563EB;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .security-info strong {
+            display: block;
+            font-size: 0.8rem;
+            color: #0F172A;
+        }
+
+        .security-info span {
+            display: block;
+            font-size: 0.7rem;
+            color: #64748B;
+            margin-top: 0.1rem;
+        }
+
+        .pill-activo {
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            background-color: #DCFCE7;
+            color: #15803D;
+            font-size: 0.68rem;
+            font-weight: 700;
+        }
+
+        .card-divider {
+            height: 1px;
+            background-color: #F1F5F9;
+            margin: 0.85rem 0;
+        }
+
+        .sensor-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            margin-bottom: 0.45rem;
+        }
+
+        .sensor-name {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        .sensor-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: #3B82F6;
+        }
+
+        .sensor-ok {
+            font-weight: 700;
+            color: #0F172A;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 5px;
+            border-radius: 999px;
+            background-color: #E2E8F0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 100%;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #3B82F6 0%, #10B981 100%);
+        }
+
+        .left-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: #64748B;
+        }
+
+        .left-footer-links {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .left-footer-links a {
+            color: #64748B;
+            text-decoration: none;
+        }
+
+        .left-footer-links a:hover {
+            color: #0F172A;
+        }
+
+        /* ==================== PANEL DERECHO ==================== */
+        .right-panel {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2.5rem;
+            background-color: #FFFFFF;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-box h2 {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: #0F172A;
+            letter-spacing: -0.02em;
+        }
+
+        .login-subtitle {
+            margin-top: 0.35rem;
+            font-size: 0.88rem;
+            color: #64748B;
+            margin-bottom: 1.75rem;
+        }
+
+        .alert-msg {
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            background-color: #FCE8E6;
+            border: 1px solid #FECACA;
+            color: #991B1B;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+        }
+
+        .field-group {
+            margin-bottom: 1.15rem;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: #334155;
+            margin-bottom: 0.45rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon-left {
+            position: absolute;
+            left: 0.9rem;
+            color: #94A3B8;
+            display: flex;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .field-input {
+            width: 100%;
+            padding: 0.78rem 2.6rem 0.78rem 2.65rem;
+            font-size: 0.9rem;
+            color: #0F172A;
+            background-color: #F8FAFC;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 12px;
+            outline: none;
+            transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .field-input::placeholder {
+            color: #94A3B8;
+        }
+
+        .field-input:focus {
+            background-color: #FFFFFF;
+            border-color: #10B981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 0.85rem;
+            background: none;
+            border: none;
+            color: #94A3B8;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 0.2rem;
+        }
+
+        .toggle-password:hover {
+            color: #475569;
+        }
+
+        .options-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin: 1rem 0 1.4rem;
+        }
+
+        .remember-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            color: #475569;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .remember-label input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            accent-color: #2563EB;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .forgot-link {
+            color: #2563EB;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 0.88rem 1.25rem;
+            border: none;
+            border-radius: 12px;
+            background-color: #CEEAD6;
+            color: #0F172A;
+            font-size: 0.92rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .btn-login:hover {
+            background-color: #BCE3C7;
+        }
+
+        .btn-login:active {
+            transform: scale(0.99);
+        }
+
+        .right-divider {
+            height: 1px;
+            background-color: #F1F5F9;
+            margin: 1.75rem 0 1.25rem;
+        }
+
+        .register-text {
+            text-align: center;
+            font-size: 0.82rem;
+            color: #64748B;
+        }
+
+        .register-text a {
+            color: #2563EB;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .register-text a:hover {
+            text-decoration: underline;
+        }
+
+        .encrypted-note {
+            margin-top: 1.15rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            font-size: 0.72rem;
+            color: #94A3B8;
+        }
+
+        .encrypted-note svg {
+            color: #10B981;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 900px) {
+            .left-panel {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== PANEL IZQUIERDO ==================== -->
+    <aside class="left-panel">
+        <div class="left-top-bar">
+            <a href="{% url 'landing' %}" class="btn-back">← Volver a la landing</a>
+            <span class="status-pill">
+                <span class="status-dot"></span>
+                OS v2.4 En Línea
+            </span>
+        </div>
+
+        <div class="left-center">
+            <div class="brand-row">
+                <div class="brand-icon" style="background-color: #10B981; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);">
+                    <svg width="28" height="28" fill="none" stroke="#FFFFFF" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 17V7h4.5a3.5 3.5 0 0 1 0 7H8m7 3 2-3 2 3"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>ParkPulse</h1>
+                    <span>SMART PARKING OS</span>
+                </div>
+            </div>
+
+            <h2 class="hero-quote">"Gestión inteligente, control absoluto"</h2>
+            <p class="hero-desc">
+                Supervisión automatizada de barreras, cámaras LPR y facturación en tiempo real en una sola plataforma.
+            </p>
+
+            <div class="security-card">
+                <div class="security-card-top">
+                    <div class="security-info">
+                        <div class="shield-badge">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                <polyline points="9 12 11 14 15 10"></polyline>
+                            </svg>
+                        </div>
+                        <div>
+                            <strong>Acceso Seguro SSL/TLS</strong>
+                            <span>Cifrado de extremo a extremo</span>
+                        </div>
+                    </div>
+                    <span class="pill-activo">Activo</span>
+                </div>
+
+                <div class="card-divider"></div>
+
+                <div class="sensor-row">
+                    <span class="sensor-name">
+                        <span class="sensor-dot"></span>
+                        Sensor LPR Barrera Norte
+                    </span>
+                    <span class="sensor-ok">100% OK</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="left-footer">
+            <span>© 2026 ParkPulse Inc.</span>
+            <div class="left-footer-links">
+                <a href="#">Seguridad</a>
+                <span>•</span>
+                <a href="#">Privacidad</a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== PANEL DERECHO ==================== -->
+    <main class="right-panel">
+        <div class="login-box">
+            <h2>¡Hola de nuevo!</h2>
+            <p class="login-subtitle">Ingresa tus credenciales para acceder al panel de control.</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert-msg">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="field-group">
+                    <label class="field-label" for="username">Correo Electrónico o Usuario</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon-left">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                            </svg>
+                        </span>
+                        <input
+                            id="username"
+                            class="field-input"
+                            type="text"
+                            name="username"
+                            placeholder="usuario o elena.morales@parkpulse.io"
+                            required
+                            autocomplete="username"
+                        >
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" for="password">Contraseña</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon-left">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                        </span>
+                        <input
+                            id="password"
+                            class="field-input"
+                            type="password"
+                            name="password"
+                            placeholder="••••••••••••"
+                            required
+                            autocomplete="current-password"
+                        >
+                        <button type="button" class="toggle-password" onclick="togglePass()" aria-label="Mostrar contraseña">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="options-row">
+                    <label class="remember-label">
+                        <input type="checkbox" name="recordarme" checked>
+                        Recordarme
+                    </label>
+                    <a href="{% url 'registro' %}" class="forgot-link">¿Olvidaste tu contraseña?</a>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    Ingresar al Sistema
+                    <span>→</span>
+                </button>
+            </form>
+
+            <div class="right-divider"></div>
+
+            <p class="register-text">
+                ¿No tienes una cuenta? <a href="{% url 'registro' %}">Regístrate aquí</a>
+            </p>
+
+            <div class="encrypted-note">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z"/>
+                </svg>
+                <span>Conexión cifrada a la red de Parqueaderos ParkPulse</span>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function togglePass() {
+            const input = document.getElementById('password');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+    </script>
+</body>
+</html>

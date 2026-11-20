@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Control en Vivo • ParkPulse</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            background-color: #F6F8FA;
+            color: #0F172A;
+            min-height: 100vh;
+            display: flex;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* ==================== SIDEBAR IZQUIERDO ==================== */
+        .sidebar {
+            width: 250px;
+            background-color: #FFFFFF;
+            border-right: 1px solid #E2E8F0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.5rem 1.1rem;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            flex-shrink: 0;
+        }
+
+        .brand-row {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0 0.4rem 1.5rem;
+            border-bottom: 1px solid #F1F5F9;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background-color: #10B981;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.22);
+            flex-shrink: 0;
+        }
+
+        .brand-name {
+            display: block;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #0F172A;
+            line-height: 1.05;
+        }
+
+        .brand-sub {
+            display: block;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: #94A3B8;
+            text-transform: uppercase;
+            margin-top: 0.18rem;
+        }
+
+        .nav-menu {
+            margin-top: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .nav-label {
+            font-size: 0.64rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #94A3B8;
+            text-transform: uppercase;
+            padding: 0 0.65rem 0.35rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0.68rem 0.85rem;
+            border-radius: 11px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #475569;
+            transition: all 0.18s ease;
+        }
+
+        .nav-item:hover {
+            background-color: #F8FAFC;
+            color: #0F172A;
+        }
+
+        .nav-item.active {
+            background-color: #E8F0FE;
+            color: #1D4ED8;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid #F1F5F9;
+            padding-top: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .iot-status-box {
+            background-color: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 0.75rem;
+        }
+
+        .iot-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 0.45rem;
+        }
+
+        .iot-pill {
+            padding: 0.12rem 0.45rem;
+            border-radius: 999px;
+            background-color: #DCFCE7;
+            color: #15803D;
+            font-size: 0.62rem;
+        }
+
+        .iot-bar {
+            width: 100%;
+            height: 5px;
+            border-radius: 999px;
+            background-color: #E2E8F0;
+            overflow: hidden;
+        }
+
+        .iot-fill {
+            width: 98%;
+            height: 100%;
+            background: linear-gradient(90deg, #10B981, #3B82F6);
+        }
+
+        .user-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.5rem 0.6rem;
+            border-radius: 11px;
+            background-color: #F8FAFC;
+        }
+
+        .user-info strong {
+            display: block;
+            font-size: 0.78rem;
+            color: #0F172A;
+        }
+
+        .user-info span {
+            display: block;
+            font-size: 0.66rem;
+            color: #64748B;
+        }
+
+        .btn-logout {
+            padding: 0.38rem 0.65rem;
+            border-radius: 8px;
+            background-color: #FCE8E6;
+            color: #991B1B;
+            font-size: 0.7rem;
+            font-weight: 700;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-logout:hover {
+            background-color: #FECACA;
+        }
+
+        /* ==================== ÁREA PRINCIPAL ==================== */
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .topbar {
+            height: 68px;
+            background-color: #FFFFFF;
+            border-bottom: 1px solid #E2E8F0;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .search-box {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.55rem 0.9rem 0.55rem 2.3rem;
+            border-radius: 10px;
+            border: 1px solid #E2E8F0;
+            background-color: #F8FAFC;
+            font-size: 0.82rem;
+            color: #0F172A;
+            outline: none;
+        }
+
+        .search-box input:focus {
+            background-color: #FFFFFF;
+            border-color: #10B981;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94A3B8;
+            font-size: 0.85rem;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .op-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.8rem;
+            border-radius: 999px;
+            background-color: #E6F7F2;
+            border: 1px solid #A7F3D0;
+            color: #059669;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .dot-green {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: #10B981;
+        }
+
+        /* ==================== CONTENIDO DEL DASHBOARD ==================== */
+        .content {
+            padding: 1.75rem 2rem 2.5rem;
+            max-width: 1380px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .page-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .page-title-group {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .page-title-group h1 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #0F172A;
+            letter-spacing: -0.02em;
+        }
+
+        .live-pill {
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            background-color: #DCFCE7;
+            color: #15803D;
+            font-size: 0.68rem;
+            font-weight: 700;
+        }
+
+        .btn-export {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.6rem 1rem;
+            border-radius: 10px;
+            background-color: #0369A1;
+            color: #FFFFFF;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-export:hover {
+            background-color: #075985;
+        }
+
+        /* Alertas Django */
+        .alert {
+            padding: 0.85rem 1.1rem;
+            border-radius: 12px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            border: 1px solid transparent;
+        }
+
+        .alert-success {
+            background-color: #E6F7F2;
+            border-color: #A7F3D0;
+            color: #065F46;
+        }
+
+        .alert-error {
+            background-color: #FCE8E6;
+            border-color: #FECACA;
+            color: #991B1B;
+        }
+
+        .alert-warning {
+            background-color: #FEF3C7;
+            border-color: #FDE68A;
+            color: #92400E;
+        }
+
+        /* 4 Tarjetas KPI */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.15rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .kpi-card {
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 1.25rem 1.35rem;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02);
+        }
+
+        .kpi-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748B;
+        }
+
+        .kpi-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+        }
+
+        .kpi-value {
+            margin-top: 0.65rem;
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #0F172A;
+            line-height: 1.1;
+        }
+
+        .kpi-value small {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #94A3B8;
+        }
+
+        .kpi-footer {
+            margin-top: 0.65rem;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.74rem;
+            color: #64748B;
+        }
+
+        .badge-soft-green {
+            padding: 0.15rem 0.5rem;
+            border-radius: 6px;
+            background-color: #E6F7F2;
+            color: #059669;
+            font-weight: 700;
+            font-size: 0.7rem;
+        }
+
+        .badge-soft-blue {
+            padding: 0.15rem 0.5rem;
+            border-radius: 6px;
+            background-color: #E8F0FE;
+            color: #1D4ED8;
+            font-weight: 700;
+            font-size: 0.7rem;
+        }
+
+        /* Grid Principal: Tabla + Formulario */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1.65fr 1fr;
+            gap: 1.35rem;
+            align-items: start;
+        }
+
+        .card-panel {
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 18px;
+            padding: 1.45rem;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.02);
+        }
+
+        .card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .card-head h2 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #0F172A;
+        }
+
+        .card-head p {
+            font-size: 0.76rem;
+            color: #64748B;
+            margin-top: 0.15rem;
+        }
+
+        .count-pill {
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            background-color: #E8F0FE;
+            color: #1D4ED8;
+            font-size: 0.72rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* Tabla */
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            font-size: 0.66rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748B;
+            padding: 0.7rem 0.75rem;
+            background-color: #F8FAFC;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        td {
+            padding: 0.85rem 0.75rem;
+            font-size: 0.82rem;
+            border-bottom: 1px solid #F1F5F9;
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background-color: #F8FAFC;
+        }
+
+        .placa-badge {
+            display: inline-block;
+            padding: 0.25rem 0.6rem;
+            border-radius: 7px;
+            background-color: #E8F0FE;
+            color: #1E3A8A;
+            font-weight: 800;
+            font-size: 0.78rem;
+            letter-spacing: 0.05em;
+        }
+
+        .vehiculo-meta strong {
+            display: block;
+            color: #0F172A;
+            font-size: 0.82rem;
+        }
+
+        .vehiculo-meta span {
+            font-size: 0.72rem;
+            color: #64748B;
+        }
+
+        .estado-activo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            border-radius: 999px;
+            background-color: #E6F7F2;
+            color: #059669;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .btn-cobrar {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.45rem 0.8rem;
+            border-radius: 9px;
+            background-color: #0F172A;
+            color: #FFFFFF;
+            font-size: 0.74rem;
+            font-weight: 600;
+            transition: background-color 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-cobrar:hover {
+            background-color: #10B981;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            color: #64748B;
+            font-size: 0.85rem;
+        }
+
+        /* Formulario Registro Rápido */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #475569;
+            margin-bottom: 0.4rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.72rem 0.9rem;
+            border-radius: 11px;
+            border: 1.5px solid #E2E8F0;
+            background-color: #F8FAFC;
+            font-size: 0.88rem;
+            color: #0F172A;
+            outline: none;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .form-control:focus {
+            background-color: #FFFFFF;
+            border-color: #10B981;
+        }
+
+        .placa-input {
+            text-align: center;
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .tarifa-summary {
+            background-color: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+            margin: 1rem 0 1.15rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            font-size: 0.76rem;
+        }
+
+        .tarifa-row {
+            display: flex;
+            justify-content: space-between;
+            color: #64748B;
+        }
+
+        .tarifa-row strong {
+            color: #0F172A;
+        }
+
+        .btn-registrar-entrada {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border: none;
+            border-radius: 12px;
+            background-color: #0369A1;
+            color: #FFFFFF;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(3, 105, 161, 0.22);
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-registrar-entrada:hover {
+            background-color: #075985;
+        }
+
+        .barrera-note {
+            margin-top: 0.9rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid #F1F5F9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: #64748B;
+        }
+
+        @media (max-width: 1100px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 820px) {
+            .sidebar {
+                display: none;
+            }
+            .topbar, .content {
+                padding-left: 1.2rem;
+                padding-right: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside class="sidebar">
+        <div>
+            <a href="{% url 'landing' %}" class="brand-row">
+                <div class="brand-icon">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 17V7h4.5a3.5 3.5 0 0 1 0 7H8m7 3 2-3 2 3"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="brand-name">ParkPulse</span>
+                    <span class="brand-sub">Smart Parking OS</span>
+                </div>
+            </a>
+
+            <nav class="nav-menu">
+                <span class="nav-label">Operación</span>
+                <a href="{% url 'panel_principal' %}" class="nav-item active">
+                    <span>📊</span> Panel Principal
+                </a>
+                <a href="{% url 'gestion_vehiculos' %}" class="nav-item">
+                    <span>🚗</span> Vehículos Activos
+                </a>
+                <a href="{% url 'bitacora' %}" class="nav-item">
+                    <span>📜</span> Bitácora y Triggers
+                </a>
+                <a href="{% url 'vista_cliente' %}" class="nav-item">
+                    <span>🔍</span> Consulta Conductor
+                </a>
+                <a href="{% url 'landing' %}" class="nav-item">
+                    <span>🌐</span> Página Inicio
+                </a>
+            </nav>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="iot-status-box">
+                <div class="iot-top">
+                    <span>SENSORES IOT</span>
+                    <span class="iot-pill">98% OK</span>
+                </div>
+                <div class="iot-bar">
+                    <div class="iot-fill"></div>
+                </div>
+            </div>
+
+            <div class="user-card">
+                <div class="user-info">
+                    <strong>{{ request.user.first_name|default:request.user.username }}</strong>
+                    <span>Administrador</span>
+                </div>
+                <a href="{% url 'logout' %}" class="btn-logout">Salir</a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="search-box">
+                <span class="search-icon">🔎</span>
+                <input type="text" id="filtroTabla" placeholder="Filtrar placa o marca en tiempo real..." onkeyup="filtrarVehiculos()">
+            </div>
+
+            <div class="topbar-right">
+                <span class="op-badge">
+                    <span class="dot-green"></span>
+                    OPERACIÓN NORMAL
+                </span>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="page-head">
+                <div class="page-title-group">
+                    <h1>Panel de Control en Vivo</h1>
+                    <span class="live-pill">● EN TIEMPO REAL</span>
+                </div>
+                <a href="{% url 'bitacora' %}" class="btn-export">
+                    Ver Auditoría MySQL →
+                </a>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert {% if message.tags == 'error' %}alert-error{% elif message.tags == 'warning' %}alert-warning{% else %}alert-success{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- 4 KPI CARDS -->
+            <section class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <span>Vehículos Activos</span>
+                        <span class="kpi-icon" style="background:#E8F0FE; color:#2563EB;">🚘</span>
+                    </div>
+                    <div class="kpi-value">{{ cantidad_activos }} <small>/{{ capacidad }}</small></div>
+                    <div class="kpi-footer">
+                        <span class="badge-soft-green">{{ disponibles }} disponibles</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <span>Ingresos Recaudados</span>
+                        <span class="kpi-icon" style="background:#E6F7F2; color:#10B981;">💵</span>
+                    </div>
+                    <div class="kpi-value">${{ recaudo|floatformat:0 }}</div>
+                    <div class="kpi-footer">
+                        <span class="badge-soft-green">COP</span>
+                        <span>Pagos confirmados</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <span>Rotación Total</span>
+                        <span class="kpi-icon" style="background:#F0F9FF; color:#0284C7;">🔄</span>
+                    </div>
+                    <div class="kpi-value">{{ total_rotacion }}</div>
+                    <div class="kpi-footer">
+                        <span>Registros históricos en MySQL</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <span>Tarifa Vigente</span>
+                        <span class="kpi-icon" style="background:#FEF3C7; color:#D97706;">⚡</span>
+                    </div>
+                    <div class="kpi-value">$3.000 <small>/h</small></div>
+                    <div class="kpi-footer">
+                        <span class="badge-soft-blue">Fracción o hora</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TABLA + FORMULARIO DE ENTRADA -->
+            <section class="workspace-grid">
+                <!-- Columna Izquierda: Tabla -->
+                <div class="card-panel">
+                    <div class="card-head">
+                        <div>
+                            <h2>Vehículos Actualmente Estacionados</h2>
+                            <p>Control en vivo de ingresos activos y liquidación de salida</p>
+                        </div>
+                        <span class="count-pill">{{ cantidad_activos }} activos</span>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table id="tablaEstacionados">
+                            <thead>
+                                <tr>
+                                    <th>Placa</th>
+                                    <th>Vehículo</th>
+                                    <th>Hora Ingreso</th>
+                                    <th>Estado</th>
+                                    <th style="text-align:right;">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in activos %}
+                                <tr>
+                                    <td><span class="placa-badge">{{ item.placa_vehiculo.placa }}</span></td>
+                                    <td>
+                                        <div class="vehiculo-meta">
+                                            <strong>{{ item.placa_vehiculo.marca }}</strong>
+                                            <span>{{ item.placa_vehiculo.tipo_vehiculo }}</span>
+                                        </div>
+                                    </td>
+                                    <td style="font-weight:600; color:#334155;">{{ item.hora_entrada|date:"H:i:s" }}</td>
+                                    <td>
+                                        <span class="estado-activo">
+                                            <span class="dot-green"></span>
+                                            {{ item.estado_parqueo }}
+                                        </span>
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <a href="{% url 'cobro_salida' item.id_estacionamiento %}" class="btn-cobrar">
+                                            Cobrar / Salida →
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="empty-state">
+                                        No hay vehículos estacionados en este momento. Registra el primer ingreso en el formulario de la derecha.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Registro Rápido -->
+                <div class="card-panel">
+                    <div class="card-head">
+                        <div>
+                            <h2>Registro Rápido de Entrada</h2>
+                            <p>Captura manual o lectura LPR con sello de tiempo MySQL</p>
+                        </div>
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="tipo_vehiculo">Tipo de Vehículo</label>
+                            <select id="tipo_vehiculo" name="tipo_vehiculo" class="form-control" required>
+                                <option value="Carro">Carro (Formato ABC123)</option>
+                                <option value="Moto">Moto (Formato LFS28D)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="placa">Placa / Matrícula</label>
+                            <input id="placa" type="text" name="placa" maxlength="6" placeholder="ABC123" class="form-control placa-input" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="marca">Marca del Vehículo</label>
+                            <input id="marca" type="text" name="marca" placeholder="Ej: Toyota, Mazda, Yamaha" class="form-control" required>
+                        </div>
+
+                        <div class="tarifa-summary">
+                            <div class="tarifa-row">
+                                <span>Hora de ingreso:</span>
+                                <strong>Automática (NOW MySQL)</strong>
+                            </div>
+                            <div class="tarifa-row">
+                                <span>Validación doble entrada:</span>
+                                <strong style="color:#059669;">Trigger Activo</strong>
+                            </div>
+                            <div class="tarifa-row">
+                                <span>Tarifa base:</span>
+                                <strong>$3.000 COP / hora</strong>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-registrar-entrada">
+                            Registrar Ingreso y Abrir Barrera →
+                        </button>
+                    </form>
+
+                    <div class="barrera-note">
+                        <span>● Barrera Norte: <strong>Operativa</strong></span>
+                        <span>Latencia: <strong>12ms</strong></span>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        function filtrarVehiculos() {
+            const texto = document.getElementById('filtroTabla').value.toUpperCase();
+            const filas = document.querySelectorAll('#tablaEstacionados tbody tr');
+            filas.forEach(fila => {
+                const contenido = fila.innerText.toUpperCase();
+                fila.style.display = contenido.includes(texto) ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>

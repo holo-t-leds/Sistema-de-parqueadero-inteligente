@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParkPulse • Smart Parking OS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#F9FBFC] text-[#0F172A] antialiased">
+
+    <!-- ==================== NAVBAR ==================== -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200/70">
+        <div class="max-w-7xl mx-auto px-6 h-18 py-3.5 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="{% url 'landing' %}" class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-[#10B981] text-white flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 17V7h4.5a3.5 3.5 0 0 1 0 7H8m7 3 2-3 2 3"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="block font-extrabold text-base leading-none text-slate-900">ParkPulse</span>
+                    <span class="block text-[9px] font-semibold tracking-widest text-slate-400 uppercase mt-0.5">Smart Parking OS</span>
+                </div>
+            </a>
+
+            <!-- Enlaces centrales -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
+                <a href="#caracteristicas" class="hover:text-slate-900 transition">Características</a>
+                <a href="#como-funciona" class="hover:text-slate-900 transition">Cómo Funciona</a>
+                <a href="#estadisticas" class="hover:text-slate-900 transition">Estadísticas</a>
+                <a href="#clientes" class="hover:text-slate-900 transition">Clientes</a>
+                <a href="{% url 'vista_cliente' %}" class="hover:text-[#10B981] transition">Consulta Placa</a>
+            </nav>
+
+            <!-- Botones derecha -->
+            <div class="flex items-center gap-3">
+                <a href="{% url 'login' %}" class="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-slate-900 transition">
+                    Iniciar Sesión
+                </a>
+                <a href="#cta-demo" class="px-4 py-2.5 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-sm font-semibold shadow-sm transition inline-flex items-center gap-1.5">
+                    Solicitar Demo
+                    <span>→</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mensajes de confirmación (ej. al solicitar demo) -->
+    {% if messages %}
+        <div class="max-w-4xl mx-auto px-6 pt-4">
+            {% for message in messages %}
+                <div class="p-3.5 rounded-xl bg-[#E6F7F2] border border-[#A7F3D0] text-[#065F46] text-sm font-medium text-center">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="max-w-7xl mx-auto px-6 pt-12 pb-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
+            <!-- Columna Izquierda -->
+            <div class="lg:col-span-6">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E6F7F2] border border-[#A7F3D0] text-[#059669] text-[11px] font-bold tracking-wider uppercase">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
+                    Nueva era en gestión de accesos
+                </div>
+
+                <h1 class="mt-5 text-4xl sm:text-5xl font-extrabold text-[#0F172A] tracking-tight leading-[1.12]">
+                    La revolución del <span class="text-[#10B981]">estacionamiento</span> inteligente
+                </h1>
+
+                <p class="mt-5 text-base sm:text-lg text-slate-500 leading-relaxed max-w-xl">
+                    Automatiza accesos, cobros y monitoreo en tiempo real con IoT y cámaras LPR. La gestión más eficiente y transparente para complejos comerciales, clínicas y torres corporativas.
+                </p>
+
+                <!-- Botones principales -->
+                <div class="mt-8 flex flex-wrap items-center gap-3.5">
+                    <a href="{% url 'panel_principal' %}" class="px-6 py-3.5 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white font-semibold text-sm shadow-sm transition inline-flex items-center gap-2">
+                        Prueba gratis por 14 días
+                        <span>→</span>
+                    </a>
+                    <a href="#como-funciona" class="px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-semibold text-sm transition inline-flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] flex items-center justify-center">▶</span>
+                        Ver cómo funciona
+                    </a>
+                </div>
+
+                <!-- Valoración y marcas -->
+                <div id="clientes" class="mt-9 pt-6 border-t border-slate-200/70">
+                    <div class="flex items-center gap-2 text-xs text-slate-500 font-medium">
+                        <span class="text-amber-400 text-sm tracking-tight">★★★★★</span>
+                        <span><strong class="text-slate-800">4.9/5</strong> de valoración en más de 200 instalaciones</span>
+                    </div>
+                    <div class="mt-4 flex flex-wrap items-center gap-6 text-xs font-extrabold tracking-widest text-slate-400 uppercase">
+                        <span>PLAZA NOVA</span>
+                        <span>CONDAREGO</span>
+                        <span>CAORUPER</span>
+                        <span>WALMART</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Mockup de Navegador con Vista en Vivo -->
+            <div class="lg:col-span-6">
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xl overflow-hidden">
+                    <!-- Barra superior del navegador -->
+                    <div class="bg-slate-50 border-b border-slate-200/80 px-4 py-2.5 flex items-center justify-between">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#FF5F56]"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#27C93F]"></span>
+                        </div>
+                        <div class="px-3 py-1 rounded-md bg-white border border-slate-200/80 text-[11px] text-slate-400 font-medium flex items-center gap-1.5">
+                            <span>🔒</span>
+                            <span>app.parkpulse.io/panel-en-vivo</span>
+                        </div>
+                        <div class="w-10"></div>
+                    </div>
+
+                    <!-- Interior del Dashboard -->
+                    <div class="p-4 bg-[#F8FAFC] space-y-3">
+                        <!-- Cabecera interna -->
+                        <div class="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-xl border border-slate-200/70">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center">P</span>
+                                <span class="font-bold text-xs text-slate-800">Panel de Control en Vivo</span>
+                                <span class="px-2 py-0.5 rounded-full bg-[#E6F7F2] text-[#059669] text-[10px] font-bold">● EN TIEMPO REAL</span>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-[#E6F7F2] text-[#059669] text-[10px] font-semibold">Sensores 98/100</span>
+                        </div>
+
+                        <!-- 4 Tarjetas KPI -->
+                        <div class="grid grid-cols-4 gap-2.5">
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200/70">
+                                <p class="text-[9px] font-bold text-slate-400 uppercase">Vehículos</p>
+                                <p class="text-base font-extrabold text-slate-900 mt-0.5">{{ cantidad_activos }} <span class="text-[10px] font-normal text-slate-400">/180</span></p>
+                                <span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-[#E6F7F2] text-[#059669] text-[9px] font-semibold">{{ disponibles }} libres</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200/70">
+                                <p class="text-[9px] font-bold text-slate-400 uppercase">Ingresos</p>
+                                <p class="text-base font-extrabold text-slate-900 mt-0.5">${{ recaudo_display }}</p>
+                                <span class="inline-block mt-1 text-[9px] font-semibold text-[#10B981]">▲ +14.2% hoy</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200/70">
+                                <p class="text-[9px] font-bold text-slate-400 uppercase">Rotación</p>
+                                <p class="text-base font-extrabold text-slate-900 mt-0.5">{{ total_rotacion }}</p>
+                                <span class="inline-block mt-1 text-[9px] text-slate-400">vehículos hoy</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200/70">
+                                <p class="text-[9px] font-bold text-slate-400 uppercase">Puntos EV</p>
+                                <p class="text-base font-extrabold text-slate-900 mt-0.5">12 <span class="text-[10px] font-normal text-slate-400">/16</span></p>
+                                <span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-[#E8F0FE] text-blue-700 text-[9px] font-semibold">Activos</span>
+                            </div>
+                        </div>
+
+                        <!-- Tabla + Registro Rápido -->
+                        <div class="grid grid-cols-12 gap-2.5">
+                            <!-- Mini tabla -->
+                            <div class="col-span-7 bg-white p-3 rounded-xl border border-slate-200/70">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-[11px] font-bold text-slate-800">Vehículos Estacionados</span>
+                                    <span class="text-[9px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">En curso</span>
+                                </div>
+                                <div class="divide-y divide-slate-100 text-[10px]">
+                                    {% for item in ultimos_activos %}
+                                    <div class="py-1.5 flex items-center justify-between">
+                                        <div>
+                                            <span class="px-1.5 py-0.5 rounded bg-[#E8F0FE] text-blue-900 font-bold">{{ item.placa_vehiculo.placa }}</span>
+                                            <span class="text-slate-600 ml-1">{{ item.placa_vehiculo.marca }}</span>
+                                        </div>
+                                        <span class="px-1.5 py-0.5 rounded bg-[#E6F7F2] text-[#059669] font-semibold">{{ item.estado_parqueo }}</span>
+                                    </div>
+                                    {% empty %}
+                                    <div class="py-1.5 flex items-center justify-between">
+                                        <div><span class="px-1.5 py-0.5 rounded bg-[#E8F0FE] text-blue-900 font-bold">ABC-489</span> <span class="text-slate-600">Toyota RAV4</span></div>
+                                        <span class="font-bold text-slate-700">$7.000</span>
+                                    </div>
+                                    <div class="py-1.5 flex items-center justify-between">
+                                        <div><span class="px-1.5 py-0.5 rounded bg-[#E8F0FE] text-blue-900 font-bold">KLR-912</span> <span class="text-slate-600">Tesla Model 3</span></div>
+                                        <span class="font-bold text-slate-700">$12.500</span>
+                                    </div>
+                                    <div class="py-1.5 flex items-center justify-between">
+                                        <div><span class="px-1.5 py-0.5 rounded bg-[#E8F0FE] text-blue-900 font-bold">WNZ-771</span> <span class="text-slate-600">BMW Serie 3</span></div>
+                                        <span class="font-bold text-slate-700">$6.000</span>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <!-- Mini formulario -->
+                            <div class="col-span-5 bg-white p-3 rounded-xl border border-slate-200/70 flex flex-col justify-between">
+                                <div>
+                                    <span class="text-[11px] font-bold text-slate-800 block">Registro Rápido LPR</span>
+                                    <div class="mt-2 p-2 rounded-lg bg-slate-50 border border-slate-200 text-center">
+                                        <span class="text-[9px] text-slate-400 block uppercase">Placa Detectada</span>
+                                        <span class="text-xs font-extrabold tracking-widest text-slate-900">PXZ-804</span>
+                                    </div>
+                                    <div class="mt-2 flex justify-between text-[9px] text-slate-500">
+                                        <span>Tarifa Base:</span>
+                                        <strong class="text-slate-800">$3.000 / h</strong>
+                                    </div>
+                                </div>
+                                <a href="{% url 'panel_principal' %}" class="mt-2.5 block text-center py-1.5 rounded-lg bg-[#0369A1] hover:bg-sky-800 text-white text-[10px] font-semibold transition">
+                                    Imprimir & Abrir →
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Barra inferior estado -->
+                        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-white border border-slate-200/70 text-[10px] text-slate-500">
+                            <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span> Barrera Puerta Norte: <strong class="text-slate-700">Operativa</strong></span>
+                            <span>Latencia: <strong>12ms</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ==================== BARRA DE MÉTRICAS ==================== -->
+    <section id="estadisticas" class="bg-white border-y border-slate-200/70 py-10">
+        <div class="max-w-6xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+            <div>
+                <p class="text-3xl font-extrabold text-slate-900">99.8%</p>
+                <p class="text-xs text-slate-500 font-medium mt-1">Disponibilidad Sensores IoT</p>
+            </div>
+            <div>
+                <p class="text-3xl font-extrabold text-[#10B981]">-65%</p>
+                <p class="text-xs text-slate-500 font-medium mt-1">Tiempo de Espera en Barrera</p>
+            </div>
+            <div>
+                <p class="text-3xl font-extrabold text-[#10B981]">100%</p>
+                <p class="text-xs text-slate-500 font-medium mt-1">Precisión de Reconocimiento LPR</p>
+            </div>
+            <div>
+                <p class="text-3xl font-extrabold text-slate-900">+25%</p>
+                <p class="text-xs text-slate-500 font-medium mt-1">Incremento en Recaudación</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== POTENCIA Y CONTROL (4 TARJETAS) ==================== -->
+    <section id="caracteristicas" class="max-w-7xl mx-auto px-6 py-20">
+        <div class="text-center max-w-2xl mx-auto">
+            <span class="px-3 py-1 rounded-full bg-[#E6F7F2] text-[#059669] text-[11px] font-bold uppercase tracking-wider">
+                Potencia y control
+            </span>
+            <h2 class="mt-3 text-3xl font-extrabold text-slate-900">Diseñado para la máxima eficiencia operativa</h2>
+            <p class="mt-3 text-sm sm:text-base text-slate-500">
+                Elimina cuellos de botella y pérdidas económicas con un ecosistema tecnológico unificado en la nube.
+            </p>
+        </div>
+
+        <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Card 1 -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                <div class="w-10 h-10 rounded-xl bg-[#E6F7F2] text-[#10B981] flex items-center justify-center font-bold mb-4">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+                </div>
+                <h3 class="font-bold text-base text-slate-900">Reconocimiento LPR</h3>
+                <p class="mt-2 text-xs text-slate-500 leading-relaxed">
+                    Cámaras inteligentes con IA integrada que registran lecturas en menos de 200 milisegundos, garantizando apertura sin detención.
+                </p>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                <div class="w-10 h-10 rounded-xl bg-[#E8F0FE] text-blue-600 flex items-center justify-center font-bold mb-4">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                </div>
+                <h3 class="font-bold text-base text-slate-900">Facturación Inteligente</h3>
+                <p class="mt-2 text-xs text-slate-500 leading-relaxed">
+                    Cálculo matemático automático por minutos o fracciones, integración con pasarelas digitales y prevención contra fraude o evasiones.
+                </p>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold mb-4">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                </div>
+                <h3 class="font-bold text-base text-slate-900">Bitácora de Auditoría</h3>
+                <p class="mt-2 text-xs text-slate-500 leading-relaxed">
+                    Registro inmutable de cada entrada, salida, ticket anulado y eventos manuales. Transparencia total para administradores de turno.
+                </p>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                <div class="w-10 h-10 rounded-xl bg-[#E6F7F2] text-[#10B981] flex items-center justify-center font-bold mb-4">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/></svg>
+                </div>
+                <h3 class="font-bold text-base text-slate-900">Monitoreo IoT 24/7</h3>
+                <p class="mt-2 text-xs text-slate-500 leading-relaxed">
+                    Sensores ultrasónicos y magnéticos para conocer la ocupación exacta en tiempo real: bahías VIP, movilidad reducida y cargadores EV.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FLUJO SIMPLIFICADO (01, 02, 03) ==================== -->
+    <section id="como-funciona" class="max-w-7xl mx-auto px-6 pb-20">
+        <div class="text-center max-w-2xl mx-auto">
+            <span class="px-3 py-1 rounded-full bg-[#E8F0FE] text-blue-700 text-[11px] font-bold uppercase tracking-wider">
+                Flujo simplificado
+            </span>
+            <h2 class="mt-3 text-3xl font-extrabold text-slate-900">¿Cómo funciona el flujo ParkPulse?</h2>
+            <p class="mt-3 text-sm sm:text-base text-slate-500">
+                Una experiencia rápida y sin fricción tanto para conductores como para operadores.
+            </p>
+        </div>
+
+        <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Paso 01 -->
+            <div class="bg-white p-7 rounded-2xl border border-slate-200/80 shadow-sm">
+                <span class="text-3xl font-extrabold text-slate-200 block">01</span>
+                <div class="w-8 h-8 rounded-lg bg-[#E6F7F2] text-[#10B981] flex items-center justify-center mt-3 mb-4">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/></svg>
+                </div>
+                <h3 class="font-bold text-base text-slate-900">Detección de Placa LPR</h3>
+                <p class="mt-2 text-xs text-slate-500 leading-relaxed">
+                    Al aproximarse el vehículo a la barrera, la cámara óptica de alta definición captura y digitaliza la matrícula en milisegundos.
+                </p>
+            </div>
+
+            <!-- Paso 02 -->
+            <div class="bg-white p-7 rounded-2xl border border-slate-200/80 shadow-sm">
+                <span class="text-3xl font-extrabold text-slate-200 block">02</span>
+                <div class="w-8 h-8 rounded-lg bg-[#E8F0FE] text-blue-600 flex items-center justify-center mt-3 mb-4">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                </div>
+                <h3 class="font-bold text-base text-slate-900">Asignación Inteligente</h3>
+                <p class="mt-2 text-xs text-slate-500 leading-relaxed">
+                    El sistema evalúa el tipo de coche (Sedán, SUV, Eléctrico) y asigna la bahía más óptima cercana a los accesos principales.
+                </p>
+            </div>
+
+            <!-- Paso 03 -->
+            <div class="bg-white p-7 rounded-2xl border border-slate-200/80 shadow-sm">
+                <span class="text-3xl font-extrabold text-slate-200 block">03</span>
+                <div class="w-8 h-8 rounded-lg bg-[#E6F7F2] text-[#10B981] flex items-center justify-center mt-3 mb-4">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <h3 class="font-bold text-base text-slate-900">Cobro y Apertura Ágil</h3>
+                <p class="mt-2 text-xs text-slate-500 leading-relaxed">
+                    Validación instantánea por código QR, app móvil o punto de pago desatendido. Levantamiento automático de barrera al salir.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== BANNER DEGRADADO CTA ==================== -->
+    <section id="cta-demo" class="max-w-6xl mx-auto px-6 pb-20">
+        <div class="rounded-3xl bg-gradient-to-r from-[#DCE8FC] via-[#E5F2FA] to-[#CBEAD8] p-10 sm:p-14 text-center shadow-sm border border-white">
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900">Lleva tu parqueadero al siguiente nivel</h2>
+            <p class="mt-3 text-sm sm:text-base text-slate-600 max-w-xl mx-auto">
+                Únete a más de 200 instalaciones que han aumentado sus ingresos y erradicado las colas en accesos. Configuración lista en 48 horas.
+            </p>
+
+            <form method="POST" class="mt-7 max-w-md mx-auto flex flex-col sm:flex-row gap-2.5">
+                {% csrf_token %}
+                <input type="email" name="correo_demo" required placeholder="Ingresa tu correo corporativo" class="flex-1 rounded-xl bg-white border border-slate-200/80 px-4 py-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                <button type="submit" class="px-6 py-3 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-sm font-semibold transition whitespace-nowrap">
+                    Solicitar Demostración
+                </button>
+            </form>
+
+            <p class="mt-3 text-[11px] text-slate-500">
+                Sin compromisos. Demo personalizada para directores de operaciones y administradores.
+            </p>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white border-t border-slate-200/80 pt-14 pb-8">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-5 gap-10 pb-10 border-b border-slate-100">
+            <!-- Columna Marca -->
+            <div class="md:col-span-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-[#10B981] text-white font-bold flex items-center justify-center">P</div>
+                    <span class="font-extrabold text-base text-slate-900">ParkPulse</span>
+                </div>
+                <p class="mt-3 text-xs text-slate-500 leading-relaxed max-w-xs">
+                    El sistema operativo moderno en la nube para estacionamientos comerciales, clínicas, universidades y edificios inteligentes.
+                </p>
+                <div class="mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E6F7F2] text-[#059669] text-[11px] font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
+                    Sistemas operativos al 99.9%
+                </div>
+            </div>
+
+            <!-- Solución -->
+            <div>
+                <h4 class="text-[11px] font-bold text-slate-900 uppercase tracking-wider">Solución</h4>
+                <ul class="mt-3 space-y-2 text-xs text-slate-500">
+                    <li><a href="#caracteristicas" class="hover:text-slate-900">Reconocimiento LPR</a></li>
+                    <li><a href="#caracteristicas" class="hover:text-slate-900">Sensores IoT de Bahías</a></li>
+                    <li><a href="{% url 'panel_principal' %}" class="hover:text-slate-900">Reportes y Recaudación</a></li>
+                    <li><a href="/api/vehiculos/" class="hover:text-slate-900">Integración por API</a></li>
+                </ul>
+            </div>
+
+            <!-- Recursos -->
+            <div>
+                <h4 class="text-[11px] font-bold text-slate-900 uppercase tracking-wider">Recursos</h4>
+                <ul class="mt-3 space-y-2 text-xs text-slate-500">
+                    <li><a href="#como-funciona" class="hover:text-slate-900">Documentación de Hardware</a></li>
+                    <li><a href="#como-funciona" class="hover:text-slate-900">Cámaras Compatibles</a></li>
+                    <li><a href="#clientes" class="hover:text-slate-900">Casos de Éxito</a></li>
+                    <li><a href="{% url 'vista_cliente' %}" class="hover:text-slate-900">Consulta de Conductores</a></li>
+                </ul>
+            </div>
+
+            <!-- Legal -->
+            <div>
+                <h4 class="text-[11px] font-bold text-slate-900 uppercase tracking-wider">Legal</h4>
+                <ul class="mt-3 space-y-2 text-xs text-slate-500">
+                    <li><a href="#" class="hover:text-slate-900">Privacidad de Datos</a></li>
+                    <li><a href="#" class="hover:text-slate-900">Términos de Servicio</a></li>
+                    <li><a href="#" class="hover:text-slate-900">Seguridad de la Información</a></li>
+                    <li><a href="#cta-demo" class="hover:text-slate-900">Contacto</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6 pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 gap-2">
+            <p>© 2026 ParkPulse OS. Todos los derechos reservados.</p>
+            <p>Diseñado con tecnología de movilidad de siguiente generación.</p>
+        </div>
+    </footer>
+
+</body>
+</html>
