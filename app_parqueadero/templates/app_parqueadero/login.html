@@ -418,6 +418,21 @@
             text-decoration: underline;
         }
 
+        .help-reset {
+            margin: -0.6rem 0 1.2rem;
+            padding: 0.75rem 0.9rem;
+            border-radius: 10px;
+            background-color: #EFF6FF;
+            border: 1px solid #BFDBFE;
+            color: #1E3A8A;
+            font-size: 0.76rem;
+            line-height: 1.45;
+        }
+
+        .hidden-help {
+            display: none;
+        }
+
         .btn-login {
             width: 100%;
             padding: 0.88rem 1.25rem;
@@ -626,7 +641,11 @@
                         <input type="checkbox" name="recordarme" checked>
                         Recordarme
                     </label>
-                    <a href="{% url 'registro' %}" class="forgot-link">¿Olvidaste tu contraseña?</a>
+                    <button type="button" class="forgot-link" style="background:none;border:none;cursor:pointer;font-family:inherit;font-size:inherit;" onclick="document.getElementById('ayudaRecuperacion').classList.toggle('hidden-help')">¿Olvidaste tu contraseña?</button>
+                </div>
+
+                <div id="ayudaRecuperacion" class="help-reset hidden-help">
+                    Por seguridad, el restablecimiento de contraseñas se gestiona directamente con el administrador del parqueadero o mediante el panel administrativo Django.
                 </div>
 
                 <button type="submit" class="btn-login">

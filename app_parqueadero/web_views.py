@@ -1,87 +1,52 @@
-from decimal import Decimal
-import math
-import re
+import hashlib
 
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
-from django.db import connection
 from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
+from .forms import RegistroUsuarioForm
 from .models import Estacionamientos, Pagos, Vehiculos
 from .services import ParqueaderoService
 
-TARIFA_HORA = Decimal('3000.00')
+
+MAX_INTENTOS_LOGIN = 5
+BLOQUEO_LOGIN_SEGUNDOS = 300
 
 
-def _validar_datos_vehiculo(placa: str, tipo_vehiculo: str, marca: str) -> str:
-    placa_norm = Vehiculos.validar_placa(placa)
-    tipo_norm = (tipo_vehiculo or '').strip().capitalize()
-    marca_limpia = (marca or '').strip()
-
-    if tipo_norm in ('Carro', 'Automóvil', 'Camioneta'):
-        if not re.fullmatch(r'[A-Z]{3}[0-9]{3}', placa_norm):
-            raise ValidationError('Para Carro la placa debe tener 3 letras y 3 números (Ej: ABC123).')
-    elif tipo_norm in ('Moto', 'Motocicleta'):
-        if not re.fullmatch(r'[A-Z]{3}[0-9]{2}[A-Z]', placa_norm):
-            raise ValidationError('Para Moto la placa debe tener 4 letras y 2 números en formato AAA12A (Ej: LFS28D).')
-    else:
-        raise ValidationError('Seleccione un tipo de vehículo válido (Carro o Moto).')
-
-    if not marca_limpia or not all(c.isalpha() or c.isspace() for c in marca_limpia):
-        raise ValidationError('La marca es obligatoria y debe contener únicamente letras.')
-
-    return placa_norm
-
-
-def _calcular_tarifa_mysql(id_estacionamiento: int) -> dict:
-    with connection.cursor() as cursor:
-        cursor.execute(
-            'SELECT TIMESTAMPDIFF(MINUTE, hora_entrada, NOW()), NOW() '
-            'FROM estacionamientos WHERE id_estacionamiento = %s',
-            [id_estacionamiento],
-        )
-        row = cursor.fetchone()
-
-    minutos = max(1, row[0] if row and row[0] is not None else 1)
-    hora_salida_estimada = row[1] if row else None
-    horas_cobradas = math.ceil(minutos / 60)
-    subtotal = (Decimal(horas_cobradas) * TARIFA_HORA).quantize(Decimal('0.01'))
-
-    return {
-        'minutos': minutos,
-        'horas_cobradas': horas_cobradas,
-        'subtotal': subtotal,
-        'hora_salida_estimada': hora_salida_estimada,
-    }
+def _clave_bloqueo_login(request, identificador: str) -> str:
+    ip = request.META.get('REMOTE_ADDR', 'unknown')
+    digest = hashlib.sha256(f'{ip}:{identificador.lower()}'.encode('utf-8')).hexdigest()
+    return f'login_intentos_{digest}'
 
 
 def landing_view(request):
     if request.method == 'POST':
         correo = request.POST.get('correo_demo', '').strip()
         if correo:
-            messages.success(request, f'¡Gracias! Hemos enviado el acceso de demostración a {correo}.')
+            messages.success(
+                request,
+                f'¡Gracias! Hemos enviado el acceso de demostración a {correo}.',
+            )
         return redirect('landing')
 
-    activos_qs = Estacionamientos.objects.select_related('placa_vehiculo').filter(
+    cantidad_activos = Estacionamientos.objects.filter(
         estado_parqueo=Estacionamientos.ESTADO_ACTIVO
-    ).order_by('-hora_entrada')
-
-    cantidad_activos = activos_qs.count()
+    ).count()
     capacidad = 180
-    recaudo = Pagos.objects.filter(estado_pago=Pagos.ESTADO_PAGADO).aggregate(
-        total=Sum('valor_total')
-    )['total'] or Decimal('0.00')
 
+    # Por confidencialidad, la portada pública no expone recaudo financiero ni placas reales
     return render(request, 'app_parqueadero/landing.html', {
         'cantidad_activos': cantidad_activos,
         'disponibles': max(0, capacidad - cantidad_activos),
-        'recaudo_display': f'{recaudo:,.0f}',
+        'recaudo_display': '—',
         'total_rotacion': Estacionamientos.objects.count(),
-        'ultimos_activos': activos_qs[:3],
+        'ultimos_activos': [],
     })
 
 
@@ -92,6 +57,15 @@ def login_view(request):
     if request.method == 'POST':
         identificador = request.POST.get('username', '').strip()
         password = request.POST.get('password', '')
+        clave_bloqueo = _clave_bloqueo_login(request, identificador)
+        intentos = cache.get(clave_bloqueo, 0)
+
+        if intentos >= MAX_INTENTOS_LOGIN:
+            messages.error(
+                request,
+                'Demasiados intentos fallidos. Intenta nuevamente en 5 minutos.',
+            )
+            return render(request, 'app_parqueadero/login.html', status=429)
 
         if '@' in identificador:
             usuario_obj = User.objects.filter(email__iexact=identificador).first()
@@ -101,48 +75,45 @@ def login_view(request):
 
         user = authenticate(request, username=username, password=password)
         if user is not None:
+            cache.delete(clave_bloqueo)
             login(request, user)
             return redirect('panel_principal' if user.is_staff else 'vista_cliente')
+
+        cache.set(clave_bloqueo, intentos + 1, timeout=BLOQUEO_LOGIN_SEGUNDOS)
         messages.error(request, 'Usuario/correo o contraseña incorrectos.')
 
     return render(request, 'app_parqueadero/login.html')
 
 
 def registro_view(request):
+    if request.user.is_authenticated:
+        return redirect('panel_principal' if request.user.is_staff else 'vista_cliente')
+
     if request.method == 'POST':
-        nombre = request.POST.get('nombre', '').strip()
-        identificacion = request.POST.get('identificacion', '').strip()
-        email = request.POST.get('email', '').strip()
-        password = request.POST.get('password', '')
-        confirmar = request.POST.get('confirmar_password', '')
-
-        if not nombre or not identificacion or not email or not password:
-            messages.error(request, 'Todos los campos son obligatorios.')
-        elif password != confirmar:
-            messages.error(request, 'Las contraseñas no coinciden.')
-        elif User.objects.filter(username=identificacion).exists():
-            messages.error(request, 'Esa identificación ya se encuentra registrada.')
-        elif User.objects.filter(email__iexact=email).exists():
-            messages.error(request, 'Ese correo electrónico ya está registrado.')
-        else:
+        form = RegistroUsuarioForm(request.POST)
+        if form.is_valid():
+            nombre = form.cleaned_data['nombre']
             partes_nombre = nombre.split(' ', 1)
-            first_name = partes_nombre[0]
-            last_name = partes_nombre[1] if len(partes_nombre) > 1 else ''
-
             user = User.objects.create_user(
-                username=identificacion,
-                email=email,
-                password=password,
-                first_name=first_name,
-                last_name=last_name,
-                is_staff=True,
+                username=form.cleaned_data['identificacion'],
+                email=form.cleaned_data['email'],
+                password=form.cleaned_data['password'],
+                first_name=partes_nombre[0],
+                last_name=partes_nombre[1] if len(partes_nombre) > 1 else '',
+                is_staff=False,
+                is_superuser=False,
             )
             login(request, user)
-            return redirect('panel_principal')
+            return redirect('vista_cliente')
+
+        for _, errores in form.errors.items():
+            for error in errores:
+                messages.error(request, error)
 
     return render(request, 'app_parqueadero/registro.html')
 
 
+@require_POST
 def logout_view(request):
     logout(request)
     return redirect('landing')
@@ -159,14 +130,11 @@ def panel_principal_view(request):
         marca = request.POST.get('marca', '').strip()
 
         try:
-            placa_norm = _validar_datos_vehiculo(placa, tipo_vehiculo, marca)
-            if not Vehiculos.objects.filter(placa=placa_norm).exists():
-                ParqueaderoService.registrar_vehiculo(
-                    placa=placa_norm,
-                    tipo_vehiculo=tipo_vehiculo.capitalize(),
-                    marca=marca.capitalize(),
-                )
-            est = ParqueaderoService.registrar_entrada_automatica(placa_norm)
+            est = ParqueaderoService.registrar_vehiculo_y_entrada(
+                placa=placa,
+                tipo_vehiculo=tipo_vehiculo,
+                marca=marca,
+            )
             messages.success(
                 request,
                 f'Ingreso registrado para {est.placa_vehiculo_id}. Hora MySQL: {est.hora_entrada:%H:%M:%S}.',
@@ -177,19 +145,48 @@ def panel_principal_view(request):
 
         return redirect('panel_principal')
 
-    activos = Estacionamientos.objects.select_related('placa_vehiculo').filter(
-        estado_parqueo=Estacionamientos.ESTADO_ACTIVO
-    ).order_by('-hora_entrada')
+    activos = list(
+        Estacionamientos.objects.select_related('placa_vehiculo').filter(
+            estado_parqueo=Estacionamientos.ESTADO_ACTIVO
+        ).order_by('-hora_entrada')
+    )
+    hora_motor = ParqueaderoService._obtener_hora_motor()
+    for item in activos:
+        item.excede_limite = item.esta_vencido(referencia=hora_motor)
 
-    recaudo = Pagos.objects.filter(estado_pago=Pagos.ESTADO_PAGADO).aggregate(
-        total=Sum('valor_total')
-    )['total'] or Decimal('0.00')
+    morosos = list(
+        Estacionamientos.objects.select_related('placa_vehiculo').filter(
+            estado_parqueo=Estacionamientos.ESTADO_MOROSO
+        ).order_by('-hora_salida')
+    )
+    pagos_pendientes_map = {
+        p.id_estacionamiento_id: p
+        for p in Pagos.objects.filter(
+            id_estacionamiento__in=morosos,
+            estado_pago=Pagos.ESTADO_PENDIENTE,
+        )
+    }
+    for m in morosos:
+        pago_p = pagos_pendientes_map.get(m.id_estacionamiento)
+        m.deuda_total = (
+            pago_p.valor_total
+            if pago_p
+            else ParqueaderoService.calcular_estadia_y_valor(m.id_estacionamiento)['subtotal']
+        )
+
+    recaudo = (
+        Pagos.objects.filter(estado_pago=Pagos.ESTADO_PAGADO).aggregate(
+            total=Sum('valor_total')
+        )['total']
+        or 0
+    )
 
     capacidad = 180
-    cantidad_activos = activos.count()
+    cantidad_activos = len(activos)
 
     return render(request, 'app_parqueadero/panel_principal.html', {
         'activos': activos,
+        'morosos': morosos,
         'cantidad_activos': cantidad_activos,
         'capacidad': capacidad,
         'disponibles': max(0, capacidad - cantidad_activos),
@@ -206,22 +203,38 @@ def gestion_vehiculos_view(request):
     busqueda = request.GET.get('q', '').strip()
     tipo_filtro = request.GET.get('tipo', '').strip()
 
-    activos = Estacionamientos.objects.select_related('placa_vehiculo').filter(
+    base_qs = Estacionamientos.objects.select_related('placa_vehiculo').filter(
         estado_parqueo=Estacionamientos.ESTADO_ACTIVO
     ).order_by('-hora_entrada')
 
+    total_activos = base_qs.count()
+    total_carros = base_qs.filter(placa_vehiculo__tipo_vehiculo__iexact='Carro').count()
+    total_motos = base_qs.filter(placa_vehiculo__tipo_vehiculo__iexact='Moto').count()
+
+    activos_qs = base_qs
     if busqueda:
-        activos = activos.filter(
+        activos_qs = activos_qs.filter(
             Q(placa_vehiculo__placa__icontains=busqueda)
             | Q(placa_vehiculo__marca__icontains=busqueda)
         )
     if tipo_filtro:
-        activos = activos.filter(placa_vehiculo__tipo_vehiculo__iexact=tipo_filtro)
+        activos_qs = activos_qs.filter(placa_vehiculo__tipo_vehiculo__iexact=tipo_filtro)
+
+    activos = list(activos_qs)
+    for item in activos:
+        calc = ParqueaderoService.calcular_estadia_y_valor(item.id_estacionamiento)
+        item.minutos_transcurridos = calc['minutos']
+        item.horas_cobradas = calc['horas_cobradas']
+        item.subtotal_estimado = calc['subtotal']
+        item.excede_limite = calc['excede_limite']
 
     return render(request, 'app_parqueadero/gestion.html', {
         'activos': activos,
         'busqueda': busqueda,
         'tipo_filtro': tipo_filtro,
+        'total_activos': total_activos,
+        'total_carros': total_carros,
+        'total_motos': total_motos,
     })
 
 
@@ -234,36 +247,69 @@ def cobro_view(request, id_estacionamiento: int):
         Estacionamientos.objects.select_related('placa_vehiculo'),
         id_estacionamiento=id_estacionamiento,
     )
-    calculo = _calcular_tarifa_mysql(id_estacionamiento)
+
+    if (
+        estacionamiento.estado_parqueo != Estacionamientos.ESTADO_ACTIVO
+        or Pagos.objects.filter(id_estacionamiento=estacionamiento).exists()
+    ):
+        messages.error(
+            request,
+            'Este estacionamiento ya fue liquidado o cuenta con un pago registrado.',
+        )
+        return redirect('panel_principal')
+
+    calculo = ParqueaderoService.calcular_estadia_y_valor(id_estacionamiento)
 
     if request.method == 'POST':
-        accion = request.POST.get('accion')
-        pagado = (accion == 'pagar')
-        nuevo_estado = Estacionamientos.ESTADO_FINALIZADO if pagado else Estacionamientos.ESTADO_MOROSO
-        estado_pago = Pagos.ESTADO_PAGADO if pagado else Pagos.ESTADO_PENDIENTE
+        accion = request.POST.get('accion', '').strip()
+        if accion not in ('pagar', 'evasion'):
+            messages.error(request, 'Acción de cobro inválida.')
+            return redirect('cobro_salida', id_estacionamiento=id_estacionamiento)
 
-        pago = Pagos.objects.create(
-            id_estacionamiento=estacionamiento,
-            valor_total=calculo['subtotal'],
-            estado_pago=estado_pago,
-        )
-        with connection.cursor() as cursor:
-            cursor.execute(
-                'UPDATE estacionamientos SET hora_salida = NOW(), estado_parqueo = %s '
-                'WHERE id_estacionamiento = %s',
-                [nuevo_estado, id_estacionamiento],
-            )
+        pagado = accion == 'pagar'
+        try:
+            pago = ParqueaderoService.liquidar_salida(id_estacionamiento, pagado=pagado)
+        except ValidationError as exc:
+            msg = exc.messages[0] if hasattr(exc, 'messages') else str(exc)
+            messages.error(request, msg)
+            return redirect('panel_principal')
 
         if pagado:
-            messages.success(request, f'Pago #{pago.id_pago} por ${pago.valor_total:,.0f} registrado. Barrera abierta.')
+            messages.success(
+                request,
+                f'Pago #{pago.id_pago} por ${pago.valor_total:,.0f} registrado. Barrera abierta.',
+            )
         else:
-            messages.warning(request, f'ALERTA DE EVASIÓN: Placa {estacionamiento.placa_vehiculo_id} marcada como MOROSO en bitácora.')
+            messages.warning(
+                request,
+                f'ALERTA DE EVASIÓN: Placa {estacionamiento.placa_vehiculo_id} marcada como MOROSO en bitácora.',
+            )
         return redirect('panel_principal')
 
     return render(request, 'app_parqueadero/cobro.html', {
         'estacionamiento': estacionamiento,
         'calculo': calculo,
     })
+
+
+@login_required(login_url='/login/')
+@require_POST
+def saldar_moroso_view(request, id_estacionamiento: int):
+    if not request.user.is_staff:
+        return redirect('vista_cliente')
+
+    try:
+        pago = ParqueaderoService.saldar_moroso(id_estacionamiento)
+        placa = pago.id_estacionamiento.placa_vehiculo_id
+        messages.success(
+            request,
+            f'Deuda de {placa} saldada (${pago.valor_total:,.0f} COP). Estado actualizado a Pagado.',
+        )
+    except ValidationError as exc:
+        msg = exc.messages[0] if hasattr(exc, 'messages') else str(exc)
+        messages.error(request, msg)
+
+    return redirect('panel_principal')
 
 
 @login_required(login_url='/login/')
@@ -281,22 +327,122 @@ def bitacora_view(request):
     })
 
 
+@login_required(login_url='/login/')
 def vista_cliente_view(request):
-    placa = request.GET.get('placa', '').strip()
-    reporte = None
+    if request.method == 'POST':
+        placa_nueva = request.POST.get('placa_nueva', '').strip().upper()
+        tipo_vehiculo = request.POST.get('tipo_vehiculo', '').strip()
+        marca = request.POST.get('marca', '').strip()
+
+        try:
+            placa_norm = ParqueaderoService.validar_formato_por_tipo(
+                placa_nueva,
+                tipo_vehiculo,
+                marca,
+            )
+            vehiculo_existente = Vehiculos.objects.filter(placa=placa_norm).first()
+
+            if vehiculo_existente is None:
+                vehiculo_obj = ParqueaderoService.registrar_vehiculo(
+                    placa=placa_norm,
+                    tipo_vehiculo=tipo_vehiculo,
+                    marca=marca,
+                    usuario=request.user,
+                    validar_estricto=False,
+                )
+                request.session['ultima_placa_cliente'] = placa_norm
+                messages.success(
+                    request,
+                    f'Vehículo {placa_norm} ({vehiculo_obj.marca}) registrado correctamente.',
+                )
+                return redirect(f'{request.path}?placa={placa_norm}')
+
+            if vehiculo_existente.pertenece_a(request.user):
+                request.session['ultima_placa_cliente'] = placa_norm
+                messages.warning(
+                    request,
+                    f'La placa {placa_norm} ya estaba registrada ({vehiculo_existente.marca}).',
+                )
+                return redirect(f'{request.path}?placa={placa_norm}')
+
+            messages.error(
+                request,
+                'Esta placa ya está registrada por otro usuario o por administración. '
+                'No tienes autorización para asociarla a tu cuenta.',
+            )
+        except ValidationError as exc:
+            msg = exc.messages[0] if hasattr(exc, 'messages') else str(exc)
+            messages.error(request, msg)
+
+    placa_get = request.GET.get('placa', '').strip().upper()
+    placa = placa_get or request.session.get('ultima_placa_cliente', '')
+    vehiculo = None
+    estacionamiento_actual = None
     calculo = None
+    historial = []
 
     if placa:
         try:
-            reporte = ParqueaderoService.consultar_estado_y_historial(placa)
-            actual = reporte['estacionamiento_actual']
-            if actual and actual.estado_parqueo == Estacionamientos.ESTADO_ACTIVO:
-                calculo = _calcular_tarifa_mysql(actual.id_estacionamiento)
+            placa_norm = Vehiculos.validar_placa(placa)
+            vehiculo_check = Vehiculos.objects.filter(placa=placa_norm).first()
+
+            if vehiculo_check is not None and not vehiculo_check.pertenece_a(request.user):
+                request.session.pop('ultima_placa_cliente', None)
+                messages.error(
+                    request,
+                    'No tienes permiso para consultar la información de esa placa.',
+                )
+            else:
+                reporte = ParqueaderoService.consultar_estado_y_historial(placa_norm)
+                request.session['ultima_placa_cliente'] = placa_norm
+
+                vehiculo = reporte.get('vehiculo')
+                estacionamiento_actual = reporte.get('estacionamiento_actual')
+
+                if (
+                    estacionamiento_actual
+                    and estacionamiento_actual.estado_parqueo == Estacionamientos.ESTADO_ACTIVO
+                ):
+                    calculo = ParqueaderoService.calcular_estadia_y_valor(
+                        estacionamiento_actual.id_estacionamiento
+                    )
+
+                registros = list(
+                    Estacionamientos.objects.filter(placa_vehiculo=placa_norm).order_by(
+                        '-hora_entrada'
+                    )[:10]
+                )
+                pagos_map = {
+                    p.id_estacionamiento_id: p
+                    for p in Pagos.objects.filter(id_estacionamiento__in=registros)
+                }
+                for reg in registros:
+                    pago = pagos_map.get(reg.id_estacionamiento)
+                    reg.ya_salio = (
+                        reg.hora_salida is not None
+                        and reg.estado_parqueo != Estacionamientos.ESTADO_ACTIVO
+                    )
+                    reg.ya_pago = (
+                        pago is not None and pago.estado_pago == Pagos.ESTADO_PAGADO
+                    )
+                    reg.estado_pago = pago.estado_pago if pago else None
+                    reg.valor_pagado = pago.valor_total if pago else None
+                    historial.append(reg)
+
         except ValidationError as exc:
-            messages.error(request, exc.messages[0])
+            if placa_get:
+                msg = exc.messages[0] if hasattr(exc, 'messages') else str(exc)
+                messages.error(request, msg)
+            else:
+                request.session.pop('ultima_placa_cliente', None)
+
+    mis_vehiculos = Vehiculos.objects.filter(usuario=request.user).order_by('placa')
 
     return render(request, 'app_parqueadero/cliente.html', {
-        'placa_buscada': placa.upper(),
-        'reporte': reporte,
+        'placa_buscada': placa,
+        'vehiculo': vehiculo,
+        'estacionamiento_actual': estacionamiento_actual,
         'calculo': calculo,
+        'historial': historial,
+        'mis_vehiculos': mis_vehiculos,
     })

@@ -1,4 +1,4 @@
-"""Vistas API REST para los criterios 2.2, 2.3 y 2.4 (protegidas con JWT)."""
+"""Vistas API REST para los criterios 2.2, 2.3 y 2.4 (protegidas con JWT y roles)."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .permissions import EsAdministrador
 from .serializers import (
     BitacoraMovimientosSerializer,
     EntradaAutomaticaSerializer,
@@ -24,9 +25,9 @@ def _formatear_error_validacion(exc: ValidationError) -> dict:
 
 
 class VehiculoListCreateView(APIView):
-    """Criterio 2.2: Listar y registrar vehículos con validaciones en MySQL."""
+    """Criterio 2.2: Listar y registrar vehículos con validaciones en BD (solo admin)."""
 
-    permission_classes = (IsAuthenticated,)
+    permission_classes = (EsAdministrador,)
 
     def get(self, request):
         vehiculos = ParqueaderoService.listar_vehiculos()
@@ -54,9 +55,9 @@ class VehiculoListCreateView(APIView):
 
 
 class EstacionamientoEntradaView(APIView):
-    """Criterio 2.3: Registra entrada sin hora manual (generada por MySQL + triggers)."""
+    """Criterio 2.3: Registra entrada sin hora manual (solo admin)."""
 
-    permission_classes = (IsAuthenticated,)
+    permission_classes = (EsAdministrador,)
 
     def post(self, request):
         serializer = EntradaAutomaticaSerializer(data=request.data)
@@ -80,9 +81,9 @@ class EstacionamientoEntradaView(APIView):
 
 
 class EstacionamientoListView(APIView):
-    """Criterio 2.4: Consulta directa a MySQL de estacionamientos y hora del motor."""
+    """Criterio 2.4: Consulta directa a BD de estacionamientos y hora del motor (solo admin)."""
 
-    permission_classes = (IsAuthenticated,)
+    permission_classes = (EsAdministrador,)
 
     def get(self, request):
         estado = request.query_params.get('estado')
@@ -104,7 +105,7 @@ class EstacionamientoListView(APIView):
 
 
 class ConsultaEstadoVehiculoView(APIView):
-    """Criterio 2.4: Consulta hora exacta de MySQL, estado actual e historial por placa."""
+    """Criterio 2.4: Consulta hora exacta, estado e historial (admin o propietario)."""
 
     permission_classes = (IsAuthenticated,)
 
@@ -115,6 +116,12 @@ class ConsultaEstadoVehiculoView(APIView):
             return Response(
                 _formatear_error_validacion(exc),
                 status=status.HTTP_404_NOT_FOUND,
+            )
+
+        if not reporte['vehiculo'].pertenece_a(request.user):
+            return Response(
+                {'error': 'No tiene permiso para consultar este vehículo.'},
+                status=status.HTTP_403_FORBIDDEN,
             )
 
         actual = reporte['estacionamiento_actual']
@@ -136,9 +143,9 @@ class ConsultaEstadoVehiculoView(APIView):
 
 
 class BitacoraListView(APIView):
-    """Criterio 2.4: Consulta directa del historial de movimientos en `bitacora_movimientos`."""
+    """Criterio 2.4: Consulta del historial de movimientos en `bitacora_movimientos` (solo admin)."""
 
-    permission_classes = (IsAuthenticated,)
+    permission_classes = (EsAdministrador,)
 
     def get(self, request):
         placa = request.query_params.get('placa')
@@ -149,7 +156,7 @@ class BitacoraListView(APIView):
             msg = (
                 _formatear_error_validacion(exc)
                 if isinstance(exc, ValidationError)
-                else {'error': 'El parámetro limite debe ser un número entero positivo.'}
+                else {'error': 'El parámetro limite debe ser un número entero entre 1 y 200.'}
             )
             return Response(msg, status=status.HTTP_400_BAD_REQUEST)
 

@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehículos Activos • ParkPulse</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            background-color: #F6F8FA;
+            color: #0F172A;
+            min-height: 100vh;
+            display: flex;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* ==================== SIDEBAR IZQUIERDO ==================== */
+        .sidebar {
+            width: 250px;
+            background-color: #FFFFFF;
+            border-right: 1px solid #E2E8F0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.5rem 1.1rem;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            flex-shrink: 0;
+        }
+
+        .brand-row {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0 0.4rem 1.5rem;
+            border-bottom: 1px solid #F1F5F9;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background-color: #10B981;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.22);
+            flex-shrink: 0;
+        }
+
+        .brand-name {
+            display: block;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #0F172A;
+            line-height: 1.05;
+        }
+
+        .brand-sub {
+            display: block;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: #94A3B8;
+            text-transform: uppercase;
+            margin-top: 0.18rem;
+        }
+
+        .nav-menu {
+            margin-top: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .nav-label {
+            font-size: 0.64rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #94A3B8;
+            text-transform: uppercase;
+            padding: 0 0.65rem 0.35rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0.68rem 0.85rem;
+            border-radius: 11px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #475569;
+            transition: all 0.18s ease;
+        }
+
+        .nav-item:hover {
+            background-color: #F8FAFC;
+            color: #0F172A;
+        }
+
+        .nav-item.active {
+            background-color: #E8F0FE;
+            color: #1D4ED8;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid #F1F5F9;
+            padding-top: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .iot-status-box {
+            background-color: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 0.75rem;
+        }
+
+        .iot-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 0.45rem;
+        }
+
+        .iot-pill {
+            padding: 0.12rem 0.45rem;
+            border-radius: 999px;
+            background-color: #DCFCE7;
+            color: #15803D;
+            font-size: 0.62rem;
+        }
+
+        .iot-bar {
+            width: 100%;
+            height: 5px;
+            border-radius: 999px;
+            background-color: #E2E8F0;
+            overflow: hidden;
+        }
+
+        .iot-fill {
+            width: 98%;
+            height: 100%;
+            background: linear-gradient(90deg, #10B981, #3B82F6);
+        }
+
+        .user-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.5rem 0.6rem;
+            border-radius: 11px;
+            background-color: #F8FAFC;
+        }
+
+        .user-info strong {
+            display: block;
+            font-size: 0.78rem;
+            color: #0F172A;
+        }
+
+        .user-info span {
+            display: block;
+            font-size: 0.66rem;
+            color: #64748B;
+        }
+
+        .btn-logout {
+            padding: 0.38rem 0.65rem;
+            border-radius: 8px;
+            background-color: #FCE8E6;
+            color: #991B1B;
+            font-size: 0.7rem;
+            font-weight: 700;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-logout:hover {
+            background-color: #FECACA;
+        }
+
+        /* ==================== ÁREA PRINCIPAL ==================== */
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .topbar {
+            height: 68px;
+            background-color: #FFFFFF;
+            border-bottom: 1px solid #E2E8F0;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .topbar-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #64748B;
+        }
+
+        .op-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.8rem;
+            border-radius: 999px;
+            background-color: #E6F7F2;
+            border: 1px solid #A7F3D0;
+            color: #059669;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .dot-green {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: #10B981;
+            display: inline-block;
+        }
+
+        /* ==================== CONTENIDO ==================== */
+        .content {
+            padding: 1.75rem 2rem 2.5rem;
+            max-width: 1380px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .page-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .page-head h1 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #0F172A;
+            letter-spacing: -0.02em;
+        }
+
+        .page-head p {
+            font-size: 0.84rem;
+            color: #64748B;
+            margin-top: 0.2rem;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.6rem 1rem;
+            border-radius: 10px;
+            background-color: #0F172A;
+            color: #FFFFFF;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-back:hover {
+            background-color: #10B981;
+        }
+
+        /* Tarjetas resumen */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-card {
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 1.15rem 1.35rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .summary-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748B;
+        }
+
+        .summary-value {
+            margin-top: 0.35rem;
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #0F172A;
+        }
+
+        .summary-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        /* Barra de filtros */
+        .filter-card {
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 18px;
+            padding: 1.25rem 1.45rem;
+            margin-bottom: 1.35rem;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.02);
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto auto;
+            gap: 0.75rem;
+            align-items: end;
+        }
+
+        .field-group label {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #475569;
+            margin-bottom: 0.38rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.68rem 0.9rem;
+            border-radius: 11px;
+            border: 1.5px solid #E2E8F0;
+            background-color: #F8FAFC;
+            font-size: 0.86rem;
+            color: #0F172A;
+            outline: none;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .form-control:focus {
+            background-color: #FFFFFF;
+            border-color: #10B981;
+        }
+
+        .btn-filter {
+            padding: 0.72rem 1.25rem;
+            border: none;
+            border-radius: 11px;
+            background-color: #0369A1;
+            color: #FFFFFF;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-filter:hover {
+            background-color: #075985;
+        }
+
+        .btn-clear {
+            padding: 0.72rem 1rem;
+            border-radius: 11px;
+            background-color: #F1F5F9;
+            color: #475569;
+            font-size: 0.84rem;
+            font-weight: 600;
+            text-align: center;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-clear:hover {
+            background-color: #E2E8F0;
+            color: #0F172A;
+        }
+
+        /* Tabla principal */
+        .card-panel {
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 18px;
+            padding: 1.45rem;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.02);
+        }
+
+        .card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.1rem;
+        }
+
+        .card-head h2 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #0F172A;
+        }
+
+        .count-pill {
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            background-color: #E8F0FE;
+            color: #1D4ED8;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            font-size: 0.66rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748B;
+            padding: 0.75rem;
+            background-color: #F8FAFC;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        td {
+            padding: 0.9rem 0.75rem;
+            font-size: 0.84rem;
+            border-bottom: 1px solid #F1F5F9;
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background-color: #F8FAFC;
+        }
+
+        .placa-badge {
+            display: inline-block;
+            padding: 0.28rem 0.65rem;
+            border-radius: 7px;
+            background-color: #E8F0FE;
+            color: #1E3A8A;
+            font-weight: 800;
+            font-size: 0.8rem;
+            letter-spacing: 0.06em;
+        }
+
+        .tipo-pill {
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+            background-color: #F1F5F9;
+            color: #334155;
+            font-size: 0.74rem;
+            font-weight: 700;
+        }
+
+        .estado-activo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            border-radius: 999px;
+            background-color: #E6F7F2;
+            color: #059669;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .btn-checkout {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.48rem 0.85rem;
+            border-radius: 9px;
+            background-color: #0F172A;
+            color: #FFFFFF;
+            font-size: 0.75rem;
+            font-weight: 700;
+            transition: background-color 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-checkout:hover {
+            background-color: #10B981;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            color: #64748B;
+            font-size: 0.86rem;
+        }
+
+        @media (max-width: 960px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 820px) {
+            .sidebar {
+                display: none;
+            }
+            .topbar, .content {
+                padding-left: 1.2rem;
+                padding-right: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside class="sidebar">
+        <div>
+            <a href="{% url 'landing' %}" class="brand-row">
+                <div class="brand-icon">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 17V7h4.5a3.5 3.5 0 0 1 0 7H8m7 3 2-3 2 3"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="brand-name">ParkPulse</span>
+                    <span class="brand-sub">Smart Parking OS</span>
+                </div>
+            </a>
+
+            <nav class="nav-menu">
+                <span class="nav-label">Operación</span>
+                <a href="{% url 'panel_principal' %}" class="nav-item">
+                    <span>📊</span> Panel Principal
+                </a>
+                <a href="{% url 'gestion_vehiculos' %}" class="nav-item active">
+                    <span>🚗</span> Vehículos Activos
+                </a>
+                <a href="{% url 'bitacora' %}" class="nav-item">
+                    <span>📜</span> Bitácora y Triggers
+                </a>
+            </nav>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="iot-status-box">
+                <div class="iot-top">
+                    <span>SENSORES IOT</span>
+                    <span class="iot-pill">98% OK</span>
+                </div>
+                <div class="iot-bar">
+                    <div class="iot-fill"></div>
+                </div>
+            </div>
+
+            <div class="user-card">
+                <div class="user-info">
+                    <strong>{{ request.user.first_name|default:request.user.username }}</strong>
+                    <span>Administrador</span>
+                </div>
+                <form method="POST" action="{% url 'logout' %}" style="display:inline;margin:0;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-logout" style="border:none;cursor:pointer;font-family:inherit;">Salir</button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+    <div class="main-wrapper">
+        <header class="topbar">
+            <span class="topbar-title">Gestión Operativa • Bahías en Uso</span>
+            <span class="op-badge">
+                <span class="dot-green"></span>
+                MONITOREO EN VIVO
+            </span>
+        </header>
+
+        <main class="content">
+            <div class="page-head">
+                <div>
+                    <h1>Vehículos Activos en Parqueadero</h1>
+                    <p>Consulta detallada por placa, marca o tipo de vehículo con liquidación inmediata</p>
+                </div>
+                <a href="{% url 'panel_principal' %}" class="btn-back">+ Registrar Nuevo Ingreso</a>
+            </div>
+
+            <!-- Resumen rápido -->
+            <!-- Resumen rápido -->
+            <section class="summary-grid">
+                <div class="summary-card">
+                    <div>
+                        <div class="summary-label">Total Estacionados</div>
+                        <div class="summary-value">{{ total_activos }}</div>
+                    </div>
+                    <div class="summary-icon" style="background:#E8F0FE; color:#2563EB;">🚘</div>
+                </div>
+
+                <div class="summary-card">
+                    <div>
+                        <div class="summary-label">Carros Adentro</div>
+                        <div class="summary-value">{{ total_carros }}</div>
+                    </div>
+                    <div class="summary-icon" style="background:#E6F7F2; color:#059669;">🚗</div>
+                </div>
+
+                <div class="summary-card">
+                    <div>
+                        <div class="summary-label">Motos Adentro</div>
+                        <div class="summary-value">{{ total_motos }}</div>
+                    </div>
+                    <div class="summary-icon" style="background:#FEF3C7; color:#D97706;">🏍️</div>
+                </div>
+            </section>
+
+            <!-- Filtros -->
+            <section class="filter-card">
+                <form method="GET" action="{% url 'gestion_vehiculos' %}" class="filter-form">
+                    <div class="field-group">
+                        <label for="q">Buscar por Placa o Marca</label>
+                        <input id="q" type="text" name="q" value="{{ busqueda }}" placeholder="Ej: ABC123, Toyota, Yamaha..." class="form-control">
+                    </div>
+
+                    <div class="field-group">
+                        <label for="tipo">Tipo de Vehículo</label>
+                        <select id="tipo" name="tipo" class="form-control">
+                            <option value="">Todos los vehículos</option>
+                            <option value="Carro" {% if tipo_filtro == 'Carro' %}selected{% endif %}>Carro</option>
+                            <option value="Moto" {% if tipo_filtro == 'Moto' %}selected{% endif %}>Moto</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-filter">Filtrar</button>
+                    <a href="{% url 'gestion_vehiculos' %}" class="btn-clear">Limpiar</a>
+                </form>
+            </section>
+
+            <!-- Tabla de Vehículos Activos -->
+            <section class="card-panel">
+                <div class="card-head">
+                    <h2>Listado de Vehículos en Curso</h2>
+                    <span class="count-pill">{{ activos|length }} resultado(s)</span>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Placa</th>
+                                <th>Tipo</th>
+                                <th>Marca</th>
+                                <th>Hora de Ingreso</th>
+                                <th>Tiempo / Estimado</th>
+                                <th>Estado</th>
+                                <th style="text-align:right;">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in activos %}
+                            <tr>
+                                <td><span class="placa-badge">{{ item.placa_vehiculo.placa }}</span></td>
+                                <td><span class="tipo-pill">{{ item.placa_vehiculo.tipo_vehiculo }}</span></td>
+                                <td style="font-weight:700; color:#0F172A;">{{ item.placa_vehiculo.marca }}</td>
+                                <td>{{ item.hora_entrada|date:"d/m/Y H:i:s" }}</td>
+                                <td>
+                                    {% if item.minutos_transcurridos %}
+                                        <strong>{{ item.minutos_transcurridos }} min</strong>
+                                        <span style="display:block; font-size:0.74rem; color:#059669; font-weight:700;">${{ item.subtotal_estimado|floatformat:0 }} COP</span>
+                                    {% else %}
+                                        <span style="color:#64748B;">En curso</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="estado-activo">
+                                        <span class="dot-green"></span>
+                                        {{ item.estado_parqueo }}
+                                    </span>
+                                    {% if item.excede_limite %}
+                                    <span style="display:inline-block;margin-left:0.35rem;padding:0.18rem 0.5rem;border-radius:999px;background:#FEE2E2;color:#991B1B;font-size:0.68rem;font-weight:800;">⚠️ Vencida (&gt;24h)</span>
+                                    {% endif %}
+                                </td>
+                                <td style="text-align:right;">
+                                    <a href="{% url 'cobro_salida' item.id_estacionamiento %}" class="btn-checkout">Cobrar / Salida →</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="empty-state">
+                                    No se encontraron vehículos activos con los criterios seleccionados.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+</body>
+</html>

@@ -11,9 +11,12 @@ __pycache__/
 # Credenciales y variables locales
 .env
 
-# Bases de datos locales y logs
+# Bases de datos locales, respaldos y logs
 *.sqlite3
 *.log
+!docs/evidencias_pruebas/*.log
+backups/
+*.sql.bak
 
 # Carpetas de editores e IDE
 .vscode/

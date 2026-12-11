@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liquidación y Salida • ParkPulse</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            background-color: #F6F8FA;
+            color: #0F172A;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1.25rem;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 680px;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+            gap: 1rem;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #334155;
+            padding: 0.45rem 0.9rem;
+            border-radius: 10px;
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            transition: background-color 0.2s ease;
+        }
+
+        .back-link:hover {
+            background-color: #F1F5F9;
+        }
+
+        .mysql-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.4rem 0.9rem;
+            border-radius: 999px;
+            background-color: #E6F7F2;
+            border: 1px solid #A7F3D0;
+            color: #059669;
+            font-size: 0.74rem;
+            font-weight: 700;
+        }
+
+        .dot-green {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: #10B981;
+        }
+
+        .checkout-card {
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 24px;
+            padding: 2.25rem;
+            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.05);
+        }
+
+        .card-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding-bottom: 1.4rem;
+            border-bottom: 1px solid #F1F5F9;
+        }
+
+        .title-group h1 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #0F172A;
+            letter-spacing: -0.02em;
+        }
+
+        .title-group p {
+            font-size: 0.82rem;
+            color: #64748B;
+            margin-top: 0.2rem;
+        }
+
+        .plate-tag {
+            padding: 0.55rem 1.1rem;
+            border-radius: 12px;
+            background-color: #E8F0FE;
+            border: 1.5px solid #BFDBFE;
+            color: #1E3A8A;
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+        }
+
+        /* Datos del vehículo y tiempos */
+        .details-grid {
+            margin-top: 1.4rem;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.9rem;
+        }
+
+        .detail-box {
+            background-color: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 0.95rem 1.1rem;
+        }
+
+        .detail-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748B;
+        }
+
+        .detail-value {
+            margin-top: 0.3rem;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #0F172A;
+        }
+
+        .detail-sub {
+            margin-top: 0.15rem;
+            font-size: 0.74rem;
+            color: #64748B;
+        }
+
+        /* Bloque Total a Pagar */
+        .total-banner {
+            margin-top: 1.35rem;
+            padding: 1.45rem 1.6rem;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #E6F7F2 0%, #EFF6FF 100%);
+            border: 1.5px solid #A7F3D0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .total-info span {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #059669;
+        }
+
+        .total-info small {
+            display: block;
+            font-size: 0.78rem;
+            color: #475569;
+            margin-top: 0.25rem;
+        }
+
+        .total-amount {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #0F172A;
+            letter-spacing: -0.02em;
+        }
+
+        .total-amount small {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #059669;
+        }
+
+        /* Botones de Acción */
+        .actions-grid {
+            margin-top: 1.6rem;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 0.85rem;
+        }
+
+        .btn-pay {
+            padding: 0.95rem 1.25rem;
+            border: none;
+            border-radius: 13px;
+            background-color: #10B981;
+            color: #FFFFFF;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-pay:hover {
+            background-color: #059669;
+        }
+
+        .btn-evasion {
+            padding: 0.95rem 1rem;
+            border-radius: 13px;
+            background-color: #FEF2F2;
+            border: 1.5px solid #FECACA;
+            color: #991B1B;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-evasion:hover {
+            background-color: #FEE2E2;
+        }
+
+        .audit-note {
+            margin-top: 1.2rem;
+            text-align: center;
+            font-size: 0.73rem;
+            color: #94A3B8;
+        }
+
+        @media (max-width: 600px) {
+            .details-grid,
+            .actions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+
+        <div class="top-bar">
+            <a href="{% url 'panel_principal' %}" class="back-link">← Volver al Panel</a>
+            <span class="mysql-pill">
+                <span class="dot-green"></span>
+                Ticket #{{ estacionamiento.id_estacionamiento }} • Cálculo MySQL
+            </span>
+        </div>
+
+        <main class="checkout-card">
+            <div class="card-header">
+                <div class="title-group">
+                    <h1>Liquidación de Salida</h1>
+                    <p>{{ estacionamiento.placa_vehiculo.marca }} • {{ estacionamiento.placa_vehiculo.tipo_vehiculo }}</p>
+                </div>
+                <span class="plate-tag">{{ estacionamiento.placa_vehiculo.placa }}</span>
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-box">
+                    <div class="detail-label">Hora de Entrada (MySQL)</div>
+                    <div class="detail-value">{{ estacionamiento.hora_entrada|date:"H:i:s" }}</div>
+                    <div class="detail-sub">{{ estacionamiento.hora_entrada|date:"d/m/Y" }}</div>
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">Hora de Liquidación</div>
+                    <div class="detail-value">{{ calculo.hora_salida_estimada|date:"H:i:s" }}</div>
+                    <div class="detail-sub">{{ calculo.hora_salida_estimada|date:"d/m/Y" }}</div>
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">Tiempo Transcurrido</div>
+                    <div class="detail-value">{{ calculo.minutos }} minuto(s)</div>
+                    <div class="detail-sub">Equivale a <strong>{{ calculo.horas_cobradas }} hora(s)</strong> facturables</div>
+                    {% if calculo.excede_limite %}
+                    <span style="display:inline-block;margin-top:0.4rem;padding:0.2rem 0.55rem;border-radius:999px;background:#FEE2E2;color:#991B1B;font-size:0.68rem;font-weight:800;">⚠️ Estadía vencida (&gt;{{ calculo.max_horas_estadia }}h)</span>
+                    {% endif %}
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">Tarifa Aplicada</div>
+                    <div class="detail-value">${{ calculo.tarifa_hora|floatformat:0|default:"3000" }} COP</div>
+                    <div class="detail-sub">Por hora o fracción iniciada</div>
+                </div>
+            </div>
+
+            <div class="total-banner">
+                <div class="total-info">
+                    <span>Total a Pagar al Salir</span>
+                    <small>{{ calculo.horas_cobradas }} hora(s) × ${{ calculo.tarifa_hora|floatformat:0|default:"3000" }} COP</small>
+                </div>
+                <div class="total-amount">
+                    ${{ calculo.subtotal|floatformat:0 }} <small>COP</small>
+                </div>
+            </div>
+
+            <form method="POST" class="actions-grid">
+                {% csrf_token %}
+                <button type="submit" name="accion" value="pagar" class="btn-pay">
+                    ✓ Confirmar Pago y Abrir Barrera
+                </button>
+                <button type="submit" name="accion" value="evasion" class="btn-evasion">
+                    ⚠ Reportar Evasión
+                </button>
+            </form>
+
+            <p class="audit-note">
+                Al confirmar, MySQL registrará automáticamente la hora de salida, el pago y la auditoría del trigger.
+            </p>
+        </main>
+
+    </div>
+</body>
+</html>

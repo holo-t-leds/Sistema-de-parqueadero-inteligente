@@ -2,21 +2,29 @@
 
 Mantiene `managed = False` y los nombres exactos de tablas y columnas de
 `database/01_esquema_y_triggers.sql` para convivir intactamente con los
-triggers y reglas de negocio del motor MySQL.
+triggers y reglas de negocio del motor MySQL/MariaDB.
 """
 
 from __future__ import annotations
 
-from datetime import datetime
-from decimal import Decimal
+from datetime import datetime, timedelta, timezone as dt_timezone
+from decimal import Decimal, InvalidOperation
 import re
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.db import connection, models
-from django.db.models.functions import Now
+from django.db import connection, models, transaction
+from django.utils import timezone
 
 
 PATRON_PLACA = re.compile(r'^[A-Z]{3}[0-9]{2,3}[A-Z]?$')
+
+
+def _asegurar_aware_utc(dt: datetime) -> datetime:
+    """Normaliza un datetime naive o aware a UTC para comparaciones seguras."""
+    if timezone.is_naive(dt):
+        return timezone.make_aware(dt, dt_timezone.utc)
+    return dt.astimezone(dt_timezone.utc)
 
 
 class Vehiculos(models.Model):
@@ -31,7 +39,15 @@ class Vehiculos(models.Model):
 
     placa = models.CharField(primary_key=True, max_length=10)
     tipo_vehiculo = models.CharField(max_length=20)
-    marca = models.CharField(max_length=30, blank=True, null=True)
+    marca = models.CharField(max_length=30)
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        models.SET_NULL,
+        db_column='id_usuario',
+        blank=True,
+        null=True,
+        related_name='vehiculos',
+    )
 
     class Meta:
         managed = False
@@ -90,9 +106,20 @@ class Vehiculos(models.Model):
             raise ValidationError(errores)
 
     @classmethod
-    def registrar_vehiculo(cls, placa: str, tipo_vehiculo: str, marca: str) -> 'Vehiculos':
-        """Valida y registra un nuevo vehículo en MySQL verificando unicidad de placa."""
-        vehiculo = cls(placa=placa, tipo_vehiculo=tipo_vehiculo, marca=marca)
+    def registrar_vehiculo(
+        cls,
+        placa: str,
+        tipo_vehiculo: str,
+        marca: str,
+        usuario=None,
+    ) -> 'Vehiculos':
+        """Valida y registra un nuevo vehículo en BD verificando unicidad de placa."""
+        vehiculo = cls(
+            placa=placa,
+            tipo_vehiculo=tipo_vehiculo,
+            marca=marca,
+            usuario=usuario,
+        )
         vehiculo.full_clean(validate_unique=False)
         if cls.objects.filter(placa=vehiculo.placa).exists():
             raise ValidationError(
@@ -101,11 +128,32 @@ class Vehiculos(models.Model):
         vehiculo.save(force_insert=True)
         return vehiculo
 
+    def pertenece_a(self, user) -> bool:
+        """Indica si el usuario dado es administrador o propietario registrado del vehículo."""
+        if not user or not user.is_authenticated:
+            return False
+        if user.is_staff:
+            return True
+        return self.usuario_id is not None and self.usuario_id == user.id
+
     def tiene_estacionamiento_activo(self) -> bool:
-        """Consulta en MySQL si el vehículo tiene actualmente un estacionamiento ACTIVO."""
+        """Consulta en BD si el vehículo tiene actualmente un estacionamiento ACTIVO."""
         return Estacionamientos.objects.filter(
             placa_vehiculo_id=self.placa,
             estado_parqueo=Estacionamientos.ESTADO_ACTIVO,
+        ).exists()
+
+    def tiene_deuda_pendiente(self) -> bool:
+        """Consulta si el vehículo tiene estacionamientos MOROSO o pagos PENDIENTE."""
+        tiene_moroso = Estacionamientos.objects.filter(
+            placa_vehiculo_id=self.placa,
+            estado_parqueo=Estacionamientos.ESTADO_MOROSO,
+        ).exists()
+        if tiene_moroso:
+            return True
+        return Pagos.objects.filter(
+            id_estacionamiento__placa_vehiculo_id=self.placa,
+            estado_pago=Pagos.ESTADO_PENDIENTE,
         ).exists()
 
     def consultar_historial(self):
@@ -120,9 +168,8 @@ class Vehiculos(models.Model):
 class Estacionamientos(models.Model):
     """Entidad de dominio Estacionamiento (tabla `estacionamientos`).
 
-    Criterio 2.3: `hora_entrada` usa `db_default=Now()` para que Django delegue
-    la generación de la marca de tiempo al motor MySQL (`CURRENT_TIMESTAMP`) en
-    lugar de enviar `NULL` o la hora local de Python.
+    Criterio 2.3: `hora_entrada` es asignada directamente por MySQL/MariaDB
+    (`DEFAULT CURRENT_TIMESTAMP`) cuando se omite en el INSERT.
     """
 
     ESTADO_ACTIVO = 'ACTIVO'
@@ -137,13 +184,12 @@ class Estacionamientos(models.Model):
     id_estacionamiento = models.AutoField(primary_key=True)
     placa_vehiculo = models.ForeignKey(
         'Vehiculos',
-        models.CASCADE,
+        models.PROTECT,
         db_column='placa_vehiculo',
     )
     hora_entrada = models.DateTimeField(
         blank=True,
         null=True,
-        db_default=Now(),
         editable=False,
     )
     hora_salida = models.DateTimeField(blank=True, null=True)
@@ -151,7 +197,6 @@ class Estacionamientos(models.Model):
         max_length=10,
         choices=ESTADOS_PARQUEO,
         default=ESTADO_ACTIVO,
-        db_default=ESTADO_ACTIVO,
     )
 
     class Meta:
@@ -169,16 +214,68 @@ class Estacionamientos(models.Model):
                 {'estado_parqueo': [f"Estado inválido '{self.estado_parqueo}'."]}
             )
 
+        if isinstance(self.hora_entrada, datetime) and isinstance(self.hora_salida, datetime):
+            if _asegurar_aware_utc(self.hora_salida) < _asegurar_aware_utc(self.hora_entrada):
+                raise ValidationError(
+                    {'hora_salida': ['La hora de salida no puede ser anterior a la hora de entrada.']}
+                )
+
+    def save(self, *args, **kwargs) -> None:
+        if self.pk:
+            previo = (
+                Estacionamientos.objects.filter(pk=self.pk)
+                .values('estado_parqueo')
+                .first()
+            )
+            if previo is not None:
+                if (
+                    previo['estado_parqueo'] == self.ESTADO_FINALIZADO
+                    and self.estado_parqueo != self.ESTADO_FINALIZADO
+                ):
+                    raise ValidationError(
+                        'No se permite revertir un estacionamiento FINALIZADO.'
+                    )
+                if (
+                    self.estado_parqueo == self.ESTADO_FINALIZADO
+                    and previo['estado_parqueo'] != self.ESTADO_FINALIZADO
+                    and not Pagos.objects.filter(
+                        id_estacionamiento_id=self.pk,
+                        estado_pago=Pagos.ESTADO_PAGADO,
+                    ).exists()
+                ):
+                    raise ValidationError(
+                        'No se puede finalizar un estacionamiento sin un pago PAGADO.'
+                    )
+        self.full_clean()
+        super().save(*args, **kwargs)
+
     def esta_activo(self) -> bool:
         """Retorna True si el vehículo permanece dentro del parqueadero."""
         return self.estado_parqueo == self.ESTADO_ACTIVO
 
+    def esta_vencido(
+        self,
+        referencia: datetime | None = None,
+        max_horas: int | None = None,
+    ) -> bool:
+        """Indica si una estadía ACTIVA supera el tiempo límite permitido."""
+        if not self.esta_activo() or not isinstance(self.hora_entrada, datetime):
+            return False
+        limite_horas = (
+            max_horas
+            if max_horas is not None
+            else getattr(settings, 'MAX_HORAS_ESTADIA', 24)
+        )
+        ahora = referencia if isinstance(referencia, datetime) else timezone.now()
+        delta = _asegurar_aware_utc(ahora) - _asegurar_aware_utc(self.hora_entrada)
+        return delta > timedelta(hours=limite_horas)
+
     @classmethod
     def crear_entrada(cls, placa: str) -> 'Estacionamientos':
-        """Registra una entrada delegando hora_entrada, estado y triggers al motor MySQL.
+        """Registra una entrada delegando hora_entrada, estado y triggers al motor BD.
 
         Al omitir `hora_entrada` y `estado_parqueo` en el INSERT:
-        - MySQL aplica `DEFAULT CURRENT_TIMESTAMP` y `DEFAULT 'ACTIVO'`.
+        - El motor aplica `DEFAULT CURRENT_TIMESTAMP` y `DEFAULT 'ACTIVO'`.
         - Se dispara `trg_validar_doble_ingreso` (BEFORE INSERT).
         - Se dispara `trg_registrar_bitacora_entrada` (AFTER INSERT).
         """
@@ -201,7 +298,7 @@ class Estacionamientos(models.Model):
         )
 
     def consultar_estado(self) -> dict:
-        """Retorna un resumen estructurado del estado y marca de tiempo asignada por MySQL."""
+        """Retorna un resumen estructurado del estado y marca de tiempo asignada."""
         return {
             'id_estacionamiento': self.id_estacionamiento,
             'placa_vehiculo': self.placa_vehiculo_id,
@@ -245,7 +342,7 @@ class Pagos(models.Model):
     id_pago = models.AutoField(primary_key=True)
     id_estacionamiento = models.ForeignKey(
         Estacionamientos,
-        models.CASCADE,
+        models.PROTECT,
         db_column='id_estacionamiento',
     )
     valor_total = models.DecimalField(max_digits=10, decimal_places=2)
@@ -253,8 +350,8 @@ class Pagos(models.Model):
         max_length=9,
         choices=ESTADOS_PAGO,
         default=ESTADO_PENDIENTE,
-        db_default=ESTADO_PENDIENTE,
     )
+    fecha_pago = models.DateTimeField(blank=True, null=True)
 
     class Meta:
         managed = False
@@ -263,10 +360,22 @@ class Pagos(models.Model):
         verbose_name_plural = 'Pagos'
 
     def clean(self) -> None:
-        if self.valor_total is None or Decimal(self.valor_total) < Decimal('0.00'):
+        if self.valor_total is None:
             raise ValidationError(
-                {'valor_total': ['El valor total del pago no puede ser negativo.']}
+                {'valor_total': ['El valor total del pago es obligatorio y debe ser positivo.']}
             )
+        try:
+            valor = Decimal(self.valor_total)
+        except (InvalidOperation, TypeError, ValueError) as exc:
+            raise ValidationError(
+                {'valor_total': ['El valor total del pago debe ser un número válido.']}
+            ) from exc
+
+        if not valor.is_finite() or valor <= Decimal('0.00'):
+            raise ValidationError(
+                {'valor_total': ['El valor total del pago debe ser mayor que cero.']}
+            )
+
         estados_validos = {e[0] for e in self.ESTADOS_PAGO}
         if not self.estado_pago:
             self.estado_pago = self.ESTADO_PENDIENTE
@@ -275,17 +384,92 @@ class Pagos(models.Model):
                 {'estado_pago': [f"Estado de pago inválido '{self.estado_pago}'."]}
             )
 
+    def validate_unique(self, exclude=None) -> None:
+        super().validate_unique(exclude=exclude)
+        if self.id_estacionamiento_id is not None:
+            qs = Pagos.objects.filter(id_estacionamiento_id=self.id_estacionamiento_id)
+            if self.pk:
+                qs = qs.exclude(pk=self.pk)
+            if qs.exists():
+                raise ValidationError(
+                    {'id_estacionamiento': ['Ya existe un pago registrado para este estacionamiento.']}
+                )
+
+    def save(self, *args, **kwargs) -> None:
+        if self.pk:
+            previo = (
+                Pagos.objects.filter(pk=self.pk)
+                .values('estado_pago')
+                .first()
+            )
+            if previo is not None and previo['estado_pago'] == self.ESTADO_PAGADO:
+                raise ValidationError(
+                    'No se permite modificar un pago confirmado (PAGADO).'
+                )
+
+        self.full_clean()
+        if self.estado_pago == self.ESTADO_PAGADO and self.fecha_pago is None:
+            self.fecha_pago = timezone.now()
+
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        if self.estado_pago == self.ESTADO_PAGADO:
+            raise ValidationError(
+                'No se permite eliminar un pago confirmado (PAGADO).'
+            )
+        return super().delete(*args, **kwargs)
+
     def esta_pagado(self) -> bool:
         """Indica si el pago fue liquidado."""
         return self.estado_pago == self.ESTADO_PAGADO
 
     def asentar_pago(self) -> bool:
-        """Marca el pago como PAGADO y persiste el cambio en MySQL."""
-        if self.esta_pagado():
-            return False
-        self.estado_pago = self.ESTADO_PAGADO
-        self.save(update_fields=['estado_pago'])
-        return True
+        """Marca el pago como PAGADO y finaliza el estacionamiento atómicamente."""
+        with transaction.atomic():
+            if self.pk:
+                pago_db = Pagos.objects.select_for_update().filter(pk=self.pk).first()
+                if pago_db is None:
+                    raise ValidationError('El registro de pago no existe.')
+            else:
+                pago_db = self
+
+            if pago_db.esta_pagado():
+                self.estado_pago = pago_db.estado_pago
+                self.fecha_pago = pago_db.fecha_pago
+                return False
+
+            est_db = (
+                Estacionamientos.objects.select_for_update()
+                .filter(pk=pago_db.id_estacionamiento_id)
+                .first()
+            )
+            if est_db is None:
+                raise ValidationError('El estacionamiento asociado no existe.')
+
+            pago_db.estado_pago = self.ESTADO_PAGADO
+            pago_db.fecha_pago = timezone.now()
+            pago_db.save()
+
+            with connection.cursor() as cursor:
+                if est_db.hora_salida is None:
+                    cursor.execute(
+                        'UPDATE estacionamientos '
+                        'SET hora_salida = CURRENT_TIMESTAMP, estado_parqueo = %s '
+                        'WHERE id_estacionamiento = %s',
+                        [Estacionamientos.ESTADO_FINALIZADO, est_db.id_estacionamiento],
+                    )
+                else:
+                    cursor.execute(
+                        'UPDATE estacionamientos SET estado_parqueo = %s '
+                        'WHERE id_estacionamiento = %s',
+                        [Estacionamientos.ESTADO_FINALIZADO, est_db.id_estacionamiento],
+                    )
+
+            self.pk = pago_db.pk
+            self.estado_pago = pago_db.estado_pago
+            self.fecha_pago = pago_db.fecha_pago
+            return True
 
     def __str__(self) -> str:
         return (
@@ -295,7 +479,7 @@ class Pagos(models.Model):
 
 
 class BitacoraMovimientos(models.Model):
-    """Entidad de auditoría poblada automáticamente por los triggers de MySQL."""
+    """Entidad de auditoría poblada automáticamente por los triggers de BD."""
 
     id_bitacora = models.AutoField(primary_key=True)
     placa_referencia = models.CharField(max_length=10)
@@ -303,7 +487,6 @@ class BitacoraMovimientos(models.Model):
     fecha_evento = models.DateTimeField(
         blank=True,
         null=True,
-        db_default=Now(),
         editable=False,
     )
 
@@ -312,6 +495,11 @@ class BitacoraMovimientos(models.Model):
         db_table = 'bitacora_movimientos'
         verbose_name = 'Movimiento de Bitácora'
         verbose_name_plural = 'Bitácora de Movimientos'
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError(
+            'La bitácora de movimientos es inmutable y no puede eliminarse.'
+        )
 
     @classmethod
     def consultar_por_placa(cls, placa: str):

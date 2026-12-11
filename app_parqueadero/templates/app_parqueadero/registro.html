@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crear una nueva cuenta • ParkPulse</title>
+    <title>Crear Cuenta • ParkPulse</title>
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -13,151 +13,182 @@
 
         body {
             font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-            min-height: 100vh;
             background-color: #F6F8FA;
             color: #0F172A;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem 1.25rem;
             -webkit-font-smoothing: antialiased;
         }
 
-        .page-wrapper {
-            width: 100%;
-            max-width: 660px;
+        a {
+            text-decoration: none;
+            color: inherit;
         }
 
-        /* ==================== BARRA SUPERIOR ==================== */
-        .top-bar {
+        /* ==================== NAVBAR ==================== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background-color: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .navbar-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            height: 70px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 1.25rem;
             gap: 1rem;
         }
 
-        .back-link {
-            display: inline-flex;
+        .brand {
+            display: flex;
             align-items: center;
-            gap: 0.45rem;
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: #334155;
-            text-decoration: none;
-            transition: color 0.2s ease;
+            gap: 0.65rem;
         }
 
-        .back-link:hover {
-            color: #0F172A;
-        }
-
-        .server-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            padding: 0.4rem 0.9rem;
-            border-radius: 999px;
-            background-color: #FFFFFF;
-            border: 1px solid #E2E8F0;
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: #334155;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-        }
-
-        .server-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
+        .brand-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
             background-color: #10B981;
-        }
-
-        /* ==================== TARJETA CENTRAL ==================== */
-        .register-card {
-            background-color: #FFFFFF;
-            border: 1px solid #E2E8F0;
-            border-radius: 24px;
-            padding: 2.5rem 2.75rem;
-            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.04);
-        }
-
-        .card-header {
-            text-align: center;
-            margin-bottom: 2rem;
-        }
-
-        .brand-row {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.75rem;
-            margin-bottom: 1.15rem;
-        }
-
-        .brand-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 13px;
-            background-color: #0B1324;
+            color: #FFFFFF;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 6px 14px rgba(11, 19, 36, 0.16);
+            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
         }
 
-        .brand-info {
-            text-align: left;
-        }
-
-        .brand-name-row {
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-        }
-
-        .brand-name {
-            font-size: 1.45rem;
+        .brand-title {
+            display: block;
+            font-size: 1rem;
             font-weight: 800;
             color: #0F172A;
             line-height: 1;
-            letter-spacing: -0.02em;
-        }
-
-        .os-badge {
-            padding: 0.15rem 0.4rem;
-            border-radius: 6px;
-            background-color: #E8F0FE;
-            color: #2563EB;
-            font-size: 0.62rem;
-            font-weight: 800;
-            letter-spacing: 0.04em;
         }
 
         .brand-sub {
             display: block;
-            font-size: 0.62rem;
+            font-size: 0.58rem;
             font-weight: 700;
             letter-spacing: 0.12em;
-            color: #64748B;
+            color: #94A3B8;
             text-transform: uppercase;
-            margin-top: 0.22rem;
+            margin-top: 0.2rem;
         }
 
-        .card-header h1 {
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .btn-nav-link {
+            padding: 0.48rem 0.9rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #475569;
+            border-radius: 9px;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .btn-nav-link:hover {
+            background-color: #F1F5F9;
+            color: #0F172A;
+        }
+
+        .btn-nav-outline {
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            border: 1px solid #CBD5E1;
+            background-color: #FFFFFF;
+            color: #0F172A;
+            font-size: 0.84rem;
+            font-weight: 700;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .btn-nav-outline:hover {
+            border-color: #10B981;
+            background-color: #F8FAFC;
+        }
+
+        /* ==================== CONTENIDO PRINCIPAL ==================== */
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2.5rem 1.25rem 3.5rem;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 500px;
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 24px;
+            padding: 2.35rem 2.15rem;
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.05);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 1.65rem;
+        }
+
+        .pill-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.32rem 0.85rem;
+            border-radius: 999px;
+            background-color: #E6F7F2;
+            border: 1px solid #A7F3D0;
+            color: #059669;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .dot-green {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: #10B981;
+            display: inline-block;
+        }
+
+        .auth-header h1 {
+            margin-top: 0.9rem;
             font-size: 1.7rem;
             font-weight: 800;
             color: #0F172A;
             letter-spacing: -0.02em;
         }
 
-        .card-header p {
-            margin-top: 0.35rem;
-            font-size: 0.88rem;
+        .auth-header p {
+            margin-top: 0.4rem;
+            font-size: 0.86rem;
             color: #64748B;
+            line-height: 1.45;
         }
 
-        /* Alertas */
+        /* ==================== ALERTAS ==================== */
+        .alert-list {
+            margin-bottom: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
         .alert-error {
             padding: 0.8rem 1rem;
             border-radius: 12px;
@@ -166,424 +197,347 @@
             color: #991B1B;
             font-size: 0.82rem;
             font-weight: 600;
-            margin-bottom: 1.25rem;
+            line-height: 1.4;
         }
 
-        /* Formulario en Grid */
+        /* ==================== FORMULARIO ==================== */
         .form-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .form-row-2 {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 1.1rem 1.25rem;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.85rem;
         }
 
-        .col-full {
-            grid-column: span 2;
-        }
-
-        .field-label {
+        .field-group label {
             display: block;
-            font-size: 0.68rem;
+            font-size: 0.7rem;
             font-weight: 700;
-            letter-spacing: 0.04em;
             text-transform: uppercase;
-            color: #334155;
-            margin-bottom: 0.42rem;
+            letter-spacing: 0.04em;
+            color: #475569;
+            margin-bottom: 0.38rem;
         }
 
-        .input-wrapper {
+        .input-wrap {
             position: relative;
             display: flex;
             align-items: center;
         }
 
-        .icon-left {
-            position: absolute;
-            left: 0.85rem;
-            color: #94A3B8;
-            display: flex;
-            align-items: center;
-            pointer-events: none;
-        }
-
-        .field-input {
+        .form-control {
             width: 100%;
-            padding: 0.72rem 2.45rem 0.72rem 2.5rem;
-            font-size: 0.88rem;
-            color: #0F172A;
+            padding: 0.78rem 0.95rem;
+            border-radius: 12px;
+            border: 1.5px solid #CBD5E1;
             background-color: #F8FAFC;
-            border: 1.5px solid #E2E8F0;
-            border-radius: 11px;
+            font-size: 0.9rem;
+            color: #0F172A;
             outline: none;
             transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .field-input::placeholder {
+        .form-control::placeholder {
             color: #94A3B8;
+            font-size: 0.84rem;
         }
 
-        .field-input:focus {
+        .form-control:focus {
             background-color: #FFFFFF;
-            border-color: #2563EB;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+            border-color: #10B981;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
         }
 
-        .icon-right-btn {
+        .btn-eye {
             position: absolute;
-            right: 0.8rem;
+            right: 0.75rem;
             background: none;
             border: none;
-            color: #94A3B8;
-            display: flex;
-            align-items: center;
+            color: #64748B;
+            font-size: 0.74rem;
+            font-weight: 700;
             cursor: pointer;
-            padding: 0.15rem;
+            padding: 0.25rem 0.45rem;
+            border-radius: 6px;
         }
 
-        .icon-right-btn:hover {
-            color: #475569;
+        .btn-eye:hover {
+            background-color: #E2E8F0;
+            color: #0F172A;
         }
 
-        .icon-right-check {
-            position: absolute;
-            right: 0.85rem;
-            color: #CBD5E1;
+        /* Checklist de contraseña robusta */
+        .pwd-rules {
+            margin-top: 0.55rem;
+            padding: 0.75rem 0.9rem;
+            border-radius: 12px;
+            background-color: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.35rem 0.65rem;
+        }
+
+        .rule-item {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #64748B;
             display: flex;
             align-items: center;
-            pointer-events: none;
+            gap: 0.38rem;
             transition: color 0.2s ease;
         }
 
-        .icon-right-check.valid {
-            color: #10B981;
+        .rule-item.valid {
+            color: #059669;
         }
 
-        /* Términos */
-        .terms-row {
-            margin-top: 1.25rem;
-            display: flex;
-            align-items: flex-start;
-            gap: 0.6rem;
-            font-size: 0.78rem;
-            color: #475569;
-            line-height: 1.45;
+        .rule-dot {
+            font-size: 0.75rem;
+            font-weight: 800;
         }
 
-        .terms-row input[type="checkbox"] {
-            width: 16px;
-            height: 16px;
-            margin-top: 1px;
-            accent-color: #0066FF;
-            border-radius: 4px;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-
-        .terms-row a {
-            color: #0066FF;
+        .match-hint {
+            margin-top: 0.35rem;
+            font-size: 0.73rem;
             font-weight: 600;
-            text-decoration: underline;
+            min-height: 1rem;
         }
 
-        /* Botón Principal */
-        .btn-create {
+        .btn-submit {
+            margin-top: 0.45rem;
             width: 100%;
-            margin-top: 1.35rem;
-            padding: 0.85rem 1.25rem;
-            border-radius: 12px;
-            background-color: #E8F0FE;
-            border: 1.5px solid #D2E3FC;
-            color: #0F172A;
-            font-size: 0.9rem;
+            padding: 0.92rem 1.25rem;
+            border: none;
+            border-radius: 13px;
+            background-color: #10B981;
+            color: #FFFFFF;
+            font-size: 0.94rem;
             font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
             cursor: pointer;
-            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
+            transition: background-color 0.2s ease;
         }
 
-        .btn-create:hover {
-            background-color: #DBEAFE;
-            border-color: #BFDBFE;
+        .btn-submit:hover {
+            background-color: #059669;
         }
 
-        .btn-create:active {
-            transform: scale(0.99);
-        }
-
-        /* Pie interno de la tarjeta */
-        .card-divider {
-            height: 1px;
-            background-color: #F1F5F9;
-            margin: 1.65rem 0 1.25rem;
-        }
-
-        .encryption-box {
+        .auth-footer {
+            margin-top: 1.45rem;
+            padding-top: 1.2rem;
+            border-top: 1px solid #F1F5F9;
             text-align: center;
-        }
-
-        .encryption-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            padding: 0.42rem 0.95rem;
-            border-radius: 999px;
-            background-color: #F8FAFC;
-            border: 1px solid #E2E8F0;
-            font-size: 0.74rem;
-            font-weight: 500;
-            color: #475569;
-        }
-
-        .encryption-pill svg {
-            color: #10B981;
-            flex-shrink: 0;
-        }
-
-        .login-redirect {
-            margin-top: 1rem;
-            text-align: center;
-            font-size: 0.82rem;
+            font-size: 0.84rem;
             color: #64748B;
         }
 
-        .login-redirect a {
+        .auth-footer a {
             color: #059669;
             font-weight: 700;
-            text-decoration: none;
-            margin-left: 0.2rem;
         }
 
-        .login-redirect a:hover {
+        .auth-footer a:hover {
             text-decoration: underline;
         }
 
-        /* ==================== FOOTER EXTERIOR ==================== */
-        .bottom-footer {
-            margin-top: 1.25rem;
-            padding-top: 1rem;
+        /* ==================== FOOTER ==================== */
+        .footer {
+            background-color: #FFFFFF;
             border-top: 1px solid #E2E8F0;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            font-size: 0.72rem;
+            padding: 1.25rem 1.5rem;
+            text-align: center;
+            font-size: 0.74rem;
             color: #94A3B8;
         }
 
-        .footer-links {
-            display: flex;
-            align-items: center;
-            gap: 0.85rem;
-            text-align: center;
-            color: #64748B;
-            font-weight: 500;
-        }
-
-        @media (max-width: 640px) {
-            .register-card {
-                padding: 1.75rem 1.35rem;
+        @media (max-width: 540px) {
+            .auth-card {
+                padding: 1.85rem 1.35rem;
             }
-            .form-grid {
+            .form-row-2,
+            .pwd-rules {
                 grid-template-columns: 1fr;
-            }
-            .col-full {
-                grid-column: span 1;
-            }
-            .bottom-footer {
-                flex-direction: column;
-                text-align: center;
             }
         }
     </style>
 </head>
 <body>
-    <div class="page-wrapper">
 
-        <!-- Barra Superior -->
-        <div class="top-bar">
-            <a href="{% url 'login' %}" class="back-link">← Volver a Iniciar Sesión</a>
-            <div class="server-pill">
-                <span class="server-dot"></span>
-                Servidores Seguros v2.4 Activos
+    <!-- ==================== NAVBAR ==================== -->
+    <header class="navbar">
+        <div class="navbar-inner">
+            <a href="{% url 'landing' %}" class="brand">
+                <div class="brand-badge">
+                    <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 17V7h4.5a3.5 3.5 0 0 1 0 7H8m7 3 2-3 2 3"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="brand-title">ParkPulse</span>
+                    <span class="brand-sub">Smart Parking OS</span>
+                </div>
+            </a>
+
+            <div class="nav-actions">
+                <a href="{% url 'landing' %}" class="btn-nav-link">Inicio</a>
+                <a href="{% url 'login' %}" class="btn-nav-outline">Iniciar Sesión</a>
             </div>
         </div>
+    </header>
 
-        <!-- Tarjeta Principal -->
-        <main class="register-card">
-            <div class="card-header">
-                <div class="brand-row">
-                    <div class="brand-icon" style="background-color: #10B981; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);">
-                        <svg width="28" height="28" fill="none" stroke="#FFFFFF" stroke-width="2.4" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 17V7h4.5a3.5 3.5 0 0 1 0 7H8m7 3 2-3 2 3"/>
-                        </svg>
-                    </div>
-                    <div class="brand-info">
-                        <div class="brand-name-row">
-                            <span class="brand-name">ParkPulse</span>
-                            <span class="os-badge">OS</span>
-                        </div>
-                        <span class="brand-sub">SMART PARKING OS</span>
-                    </div>
-                </div>
-                <h1>Crear una nueva cuenta</h1>
-                <p>Configura tu acceso al sistema de parqueadero inteligente</p>
+    <!-- ==================== CONTENIDO ==================== -->
+    <main>
+        <div class="auth-card">
+            <div class="auth-header">
+                <span class="pill-tag">
+                    <span class="dot-green"></span>
+                    Portal de Conductores
+                </span>
+                <h1>Crea tu cuenta</h1>
+                <p>Regístrate para gestionar tus placas, consultar el tiempo en curso y revisar tu historial de parqueo.</p>
             </div>
 
             {% if messages %}
+            <div class="alert-list">
                 {% for message in messages %}
-                    <div class="alert-error">{{ message }}</div>
+                <div class="alert-error">{{ message }}</div>
                 {% endfor %}
+            </div>
             {% endif %}
 
-            <form method="POST">
+            <form method="POST" action="{% url 'registro' %}" class="form-grid">
                 {% csrf_token %}
-                <div class="form-grid">
-                    <!-- Nombre Completo -->
-                    <div>
-                        <label class="field-label" for="nombre">Nombre Completo</label>
-                        <div class="input-wrapper">
-                            <span class="icon-left">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                    <circle cx="12" cy="7" r="4"></circle>
-                                </svg>
-                            </span>
-                            <input id="nombre" class="field-input" type="text" name="nombre" placeholder="Carlos Arturo Mendoza" required>
-                        </div>
+
+                <div class="field-group">
+                    <label for="nombre">Nombre Completo</label>
+                    <input id="nombre" type="text" name="nombre" placeholder="Ej: Laura Castañeda" class="form-control" required autofocus>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="field-group">
+                        <label for="identificacion">Identificación / Cédula</label>
+                        <input id="identificacion" type="text" name="identificacion" placeholder="Ej: 1000123456" class="form-control" required>
                     </div>
 
-                    <!-- Identificación / Cédula -->
-                    <div>
-                        <label class="field-label" for="identificacion">Identificación / Cédula</label>
-                        <div class="input-wrapper">
-                            <span class="icon-left">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="2" y="5" width="20" height="14" rx="2"></rect>
-                                    <circle cx="8" cy="12" r="2"></circle>
-                                    <path d="M14 10h4M14 14h4"></path>
-                                </svg>
-                            </span>
-                            <input id="identificacion" class="field-input" type="text" name="identificacion" placeholder="8-892-1044" required>
-                        </div>
-                    </div>
-
-                    <!-- Correo Electrónico Corporativo -->
-                    <div class="col-full">
-                        <label class="field-label" for="email">Correo Electrónico Corporativo</label>
-                        <div class="input-wrapper">
-                            <span class="icon-left">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-                                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
-                                </svg>
-                            </span>
-                            <input id="email" class="field-input" type="email" name="email" placeholder="c.mendoza@parkpulse.io" required>
-                        </div>
-                    </div>
-
-                    <!-- Contraseña -->
-                    <div>
-                        <label class="field-label" for="password">Contraseña</label>
-                        <div class="input-wrapper">
-                            <span class="icon-left">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                                </svg>
-                            </span>
-                            <input id="password" class="field-input" type="password" name="password" placeholder="••••••••••••" required oninput="validarCoincidencia()">
-                            <button type="button" class="icon-right-btn" onclick="togglePassword()" aria-label="Mostrar contraseña">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                    <circle cx="12" cy="12" r="3"></circle>
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Confirmar Contraseña -->
-                    <div>
-                        <label class="field-label" for="confirmar_password">Confirmar Contraseña</label>
-                        <div class="input-wrapper">
-                            <span class="icon-left">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                                </svg>
-                            </span>
-                            <input id="confirmar_password" class="field-input" type="password" name="confirmar_password" placeholder="••••••••••••" required oninput="validarCoincidencia()">
-                            <span id="check-icon" class="icon-right-check">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg>
-                            </span>
-                        </div>
+                    <div class="field-group">
+                        <label for="email">Correo Electrónico</label>
+                        <input id="email" type="email" name="email" placeholder="correo@ejemplo.com" class="form-control" required>
                     </div>
                 </div>
 
-                <!-- Términos -->
-                <label class="terms-row">
-                    <input type="checkbox" name="acepto_terminos" checked required>
-                    <span>
-                        Acepto los <a href="#">Términos de Servicio</a> y la <a href="#">Política de Privacidad</a> del ecosistema ParkPulse.
-                    </span>
-                </label>
+                <div class="field-group">
+                    <label for="password">Contraseña</label>
+                    <div class="input-wrap">
+                        <input
+                            id="password"
+                            type="password"
+                            name="password"
+                            minlength="8"
+                            pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s]).{8,}"
+                            title="Mínimo 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial."
+                            placeholder="Ej: ParkPulse#2026"
+                            class="form-control"
+                            style="padding-right: 4.5rem;"
+                            oninput="validarRequisitosPassword()"
+                            required
+                        >
+                        <button type="button" class="btn-eye" onclick="togglePassword('password', this)">Ver</button>
+                    </div>
 
-                <button type="submit" class="btn-create">
-                    Crear Cuenta de Usuario
-                    <span>→</span>
-                </button>
+                    <div class="pwd-rules">
+                        <span id="rule-len" class="rule-item"><span class="rule-dot">○</span> Mínimo 8 caracteres</span>
+                        <span id="rule-upper" class="rule-item"><span class="rule-dot">○</span> 1 letra mayúscula (A-Z)</span>
+                        <span id="rule-lower" class="rule-item"><span class="rule-dot">○</span> 1 letra minúscula (a-z)</span>
+                        <span id="rule-num" class="rule-item"><span class="rule-dot">○</span> 1 número (0-9)</span>
+                        <span id="rule-spec" class="rule-item" style="grid-column: span 2;"><span class="rule-dot">○</span> 1 carácter especial (@, #, $, %, *, !, _)</span>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label for="confirmar_password">Confirmar Contraseña</label>
+                    <div class="input-wrap">
+                        <input
+                            id="confirmar_password"
+                            type="password"
+                            name="confirmar_password"
+                            placeholder="Repite tu contraseña"
+                            class="form-control"
+                            style="padding-right: 4.5rem;"
+                            oninput="verificarCoincidencia()"
+                            required
+                        >
+                        <button type="button" class="btn-eye" onclick="togglePassword('confirmar_password', this)">Ver</button>
+                    </div>
+                    <div id="match-hint" class="match-hint"></div>
+                </div>
+
+                <button type="submit" class="btn-submit">Crear cuenta y continuar →</button>
             </form>
 
-            <div class="card-divider"></div>
-
-            <div class="encryption-box">
-                <div class="encryption-pill">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                    </svg>
-                    Cuentas protegidas con encriptación de extremo a extremo
-                </div>
+            <div class="auth-footer">
+                ¿Ya tienes una cuenta registrada? <a href="{% url 'login' %}">Inicia sesión aquí</a>
             </div>
+        </div>
+    </main>
 
-            <p class="login-redirect">
-                ¿Ya tienes una cuenta configurada? <a href="{% url 'login' %}">Inicia sesión ›</a>
-            </p>
-        </main>
-
-        <!-- Footer -->
-        <footer class="bottom-footer">
-            <span>© 2026 ParkPulse Inc. Todos los derechos reservados.</span>
-            <div class="footer-links">
-                <span>Seguridad LPR</span>
-                <span>•</span>
-                <span>Certificación ISO 27001</span>
-                <span>•</span>
-                <span>Contacto Soporte</span>
-            </div>
-        </footer>
-
-    </div>
+    <footer class="footer">
+        © 2026 ParkPulse OS • Autenticación cifrada PBKDF2-SHA256 & MySQL 8.0.
+    </footer>
 
     <script>
-        function togglePassword() {
-            const p1 = document.getElementById('password');
-            const p2 = document.getElementById('confirmar_password');
-            const nuevoTipo = p1.type === 'password' ? 'text' : 'password';
-            p1.type = nuevoTipo;
-            p2.type = nuevoTipo;
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = 'Ocultar';
+            } else {
+                input.type = 'password';
+                btn.textContent = 'Ver';
+            }
         }
 
-        function validarCoincidencia() {
-            const p1 = document.getElementById('password').value;
-            const p2 = document.getElementById('confirmar_password').value;
-            const icon = document.getElementById('check-icon');
-            if (p1.length > 0 && p1 === p2) {
-                icon.classList.add('valid');
+        function marcarRegla(id, cumple) {
+            const el = document.getElementById(id);
+            const dot = el.querySelector('.rule-dot');
+            if (cumple) {
+                el.classList.add('valid');
+                dot.textContent = '✓';
             } else {
-                icon.classList.remove('valid');
+                el.classList.remove('valid');
+                dot.textContent = '○';
+            }
+        }
+
+        function validarRequisitosPassword() {
+            const val = document.getElementById('password').value;
+            marcarRegla('rule-len', val.length >= 8);
+            marcarRegla('rule-upper', /[A-Z]/.test(val));
+            marcarRegla('rule-lower', /[a-z]/.test(val));
+            marcarRegla('rule-num', /[0-9]/.test(val));
+            marcarRegla('rule-spec', /[^A-Za-z0-9\s]/.test(val));
+            verificarCoincidencia();
+        }
+
+        function verificarCoincidencia() {
+            const pwd = document.getElementById('password').value;
+            const conf = document.getElementById('confirmar_password').value;
+            const hint = document.getElementById('match-hint');
+
+            if (!conf) {
+                hint.textContent = '';
+                return;
+            }
+            if (pwd === conf) {
+                hint.style.color = '#059669';
+                hint.textContent = '✓ Las contraseñas coinciden';
+            } else {
+                hint.style.color = '#DC2626';
+                hint.textContent = '✕ Las contraseñas no coinciden';
             }
         }
     </script>

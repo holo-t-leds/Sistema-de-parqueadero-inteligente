@@ -19,6 +19,7 @@ from app_parqueadero.web_views import (
     logout_view,
     panel_principal_view,
     registro_view,
+    saldar_moroso_view,
     vista_cliente_view,
 )
 
@@ -31,6 +32,7 @@ urlpatterns = [
     path('panel/', panel_principal_view, name='panel_principal'),
     path('gestion/', gestion_vehiculos_view, name='gestion_vehiculos'),
     path('cobro/<int:id_estacionamiento>/', cobro_view, name='cobro_salida'),
+    path('moroso/<int:id_estacionamiento>/saldar/', saldar_moroso_view, name='saldar_moroso'),
     path('bitacora/', bitacora_view, name='bitacora'),
     path('cliente/', vista_cliente_view, name='vista_cliente'),
 

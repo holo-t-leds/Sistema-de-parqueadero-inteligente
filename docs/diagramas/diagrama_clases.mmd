@@ -1,15 +1,30 @@
 classDiagram
     direction LR
 
+    class Usuario {
+        -int id <<PK>>
+        -str username
+        -str email
+        -str password_hash
+        -str first_name
+        -str last_name
+        -bool is_staff
+        +rol() str
+        +set_password(raw: str) void
+    }
+
     class Vehiculos {
         -str placa <<PK>>
         -str tipo_vehiculo
         -str marca
+        -int id_usuario <<FK, NULL>>
         +normalizar_placa(placa: str) str
-        +validar_placa(placa: str) void
+        +validar_placa(placa: str) str
         +clean() void
-        +registrar_vehiculo(placa: str, tipo_vehiculo: str, marca: str) Vehiculos
+        +registrar_vehiculo(placa: str, tipo_vehiculo: str, marca: str, usuario: Usuario) Vehiculos
+        +pertenece_a(user: Usuario) bool
         +tiene_estacionamiento_activo() bool
+        +tiene_deuda_pendiente() bool
         +consultar_historial() QuerySet
     }
 
@@ -20,7 +35,9 @@ classDiagram
         -datetime hora_salida
         -str estado_parqueo
         +clean() void
+        +save() void
         +esta_activo() bool
+        +esta_vencido(referencia: datetime, max_horas: int) bool
         +crear_entrada(placa: str) Estacionamientos
         +consultar_estado() dict
         +resumen_estado() str
@@ -28,10 +45,14 @@ classDiagram
 
     class Pagos {
         -int id_pago <<PK>>
-        -int id_estacionamiento <<FK>>
+        -int id_estacionamiento <<FK, UNIQUE>>
         -Decimal valor_total
         -str estado_pago
+        -datetime fecha_pago
         +clean() void
+        +validate_unique() void
+        +save() void
+        +delete() void
         +esta_pagado() bool
         +asentar_pago() bool
     }
@@ -41,12 +62,23 @@ classDiagram
         -str placa_referencia
         -str evento
         -datetime fecha_evento
+        +delete() void
         +consultar_por_placa(placa: str) QuerySet
         <<trigger>> trg_validar_doble_ingreso()
         <<trigger>> trg_registrar_bitacora_entrada()
+        <<trigger>> trg_validar_cierre_estacionamiento()
         <<trigger>> trg_registrar_bitacora_salida_estado()
+        <<trigger>> trg_validar_insert_pago()
+        <<trigger>> trg_auditar_insert_pago()
+        <<trigger>> trg_proteger_pago_confirmado_update()
+        <<trigger>> trg_auditar_update_pago()
+        <<trigger>> trg_proteger_pago_confirmado_delete()
+        <<trigger>> trg_proteger_bitacora_update()
+        <<trigger>> trg_proteger_bitacora_delete()
     }
 
+    Usuario "0..1" --> "0..*" Vehiculos : posee
     Vehiculos "1" --> "0..*" Estacionamientos : registra
     Estacionamientos "1" --> "0..1" Pagos : genera
     Estacionamientos "1" ..> "0..*" BitacoraMovimientos : dispara triggers
+    Pagos "1" ..> "0..*" BitacoraMovimientos : audita pagos

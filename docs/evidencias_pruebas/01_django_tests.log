@@ -1,0 +1,66 @@
+=== SUITE DE PRUEBAS DJANGO (29 TESTS) ===  
+Comando: .\venv\bin\python.exe manage.py test app_parqueadero -v 2  
+  
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Found 29 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: messages, rest_framework, staticfiles
+  Apply all migrations: admin, auth, contenttypes, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying sessions.0001_initial... OK
+System check identified no issues (0 silenced).
+test_criterio_28_pagos_confirmados_pendientes_y_regularizacion (app_parqueadero.tests.TestEvaluacionSeguridadFase4.test_criterio_28_pagos_confirmados_pendientes_y_regularizacion) ... ok
+test_criterio_29_control_pagos_duplicados (app_parqueadero.tests.TestEvaluacionSeguridadFase4.test_criterio_29_control_pagos_duplicados) ... ok
+test_criterio_30_vencidos_finalizados_morosos_no_aparecen_como_activos (app_parqueadero.tests.TestEvaluacionSeguridadFase4.test_criterio_30_vencidos_finalizados_morosos_no_aparecen_como_activos) ... ok
+test_criterio_31_sqli_xss_entradas_inesperadas_y_parametros_malformados (app_parqueadero.tests.TestEvaluacionSeguridadFase4.test_criterio_31_sqli_xss_entradas_inesperadas_y_parametros_malformados) ... ok
+test_scripts_backup_y_restore_configurados (app_parqueadero.tests.TestEvaluacionSeguridadFase4.test_scripts_backup_y_restore_configurados) ... ok
+test_base_dashboard_tailwind_y_formularios_logout_post (app_parqueadero.tests.TestPlantillasYTarifasFase3.test_base_dashboard_tailwind_y_formularios_logout_post) ... ok
+test_bitacora_html_muestra_placa_referencia_y_clases_evento (app_parqueadero.tests.TestPlantillasYTarifasFase3.test_bitacora_html_muestra_placa_referencia_y_clases_evento) ... ok
+test_cliente_html_estados_reales_y_estadia_vencida (app_parqueadero.tests.TestPlantillasYTarifasFase3.test_cliente_html_estados_reales_y_estadia_vencida) ... ok
+test_login_html_sin_enlace_roto_a_registro (app_parqueadero.tests.TestPlantillasYTarifasFase3.test_login_html_sin_enlace_roto_a_registro) ... ok
+test_maxlength_7_cobro_vencido_y_sin_tarifa_obsoleta_2000 (app_parqueadero.tests.TestPlantillasYTarifasFase3.test_maxlength_7_cobro_vencido_y_sin_tarifa_obsoleta_2000) ... ok
+test_api_roles_y_proteccion_idor (app_parqueadero.tests.TestSeguridadFase2.test_api_roles_y_proteccion_idor) ... ok
+test_bloqueo_doble_cobro_y_saldar_moroso (app_parqueadero.tests.TestSeguridadFase2.test_bloqueo_doble_cobro_y_saldar_moroso) ... ok
+test_configuracion_testing_sqlite_y_env_obligatorio (app_parqueadero.tests.TestSeguridadFase2.test_configuracion_testing_sqlite_y_env_obligatorio) ... ok
+test_estadia_vencida_mas_de_24_horas_y_fecha_futura (app_parqueadero.tests.TestSeguridadFase2.test_estadia_vencida_mas_de_24_horas_y_fecha_futura) ... ok
+test_inmutabilidad_pagos_confirmados_bitacora_y_asentar_pago (app_parqueadero.tests.TestSeguridadFase2.test_inmutabilidad_pagos_confirmados_bitacora_y_asentar_pago) ... ok
+test_landing_sin_fuga_de_datos_y_logout_solo_post (app_parqueadero.tests.TestSeguridadFase2.test_landing_sin_fuga_de_datos_y_logout_solo_post) ... ok
+test_login_bloqueo_fuerza_bruta (app_parqueadero.tests.TestSeguridadFase2.test_login_bloqueo_fuerza_bruta) ... ok
+test_pagos_positivos_evasion_moroso_y_bloqueo_reingreso (app_parqueadero.tests.TestSeguridadFase2.test_pagos_positivos_evasion_moroso_y_bloqueo_reingreso) ... ok
+test_permisos_admin_django_y_tarifa_unificada (app_parqueadero.tests.TestSeguridadFase2.test_permisos_admin_django_y_tarifa_unificada) ... ok
+test_registro_usuario_validacion_servidor_y_rol_minimo (app_parqueadero.tests.TestSeguridadFase2.test_registro_usuario_validacion_servidor_y_rol_minimo) ... ok
+test_rollback_atomico_en_liquidar_salida (app_parqueadero.tests.TestSeguridadFase2.test_rollback_atomico_en_liquidar_salida) ... ok
+test_vista_cliente_bloquea_idor_y_apropiacion_placa (app_parqueadero.tests.TestSeguridadFase2.test_vista_cliente_bloquea_idor_y_apropiacion_placa) ... ok
+test_1_1_diagramas_uml_y_cardinalidad_corregida (app_parqueadero.tests.TestRubricaEtapas1Y2.test_1_1_diagramas_uml_y_cardinalidad_corregida) ... ok
+test_1_2_sql_tablas_y_triggers_intactos (app_parqueadero.tests.TestRubricaEtapas1Y2.test_1_2_sql_tablas_y_triggers_intactos) ... ok
+test_2_1_modelos_oop_y_defaults_compatibles_con_mysql (app_parqueadero.tests.TestRubricaEtapas1Y2.test_2_1_modelos_oop_y_defaults_compatibles_con_mysql) ... ok
+test_2_2_validacion_vehiculos (app_parqueadero.tests.TestRubricaEtapas1Y2.test_2_2_validacion_vehiculos) ... ok
+test_2_3_entrada_automatica_omite_hora_en_python (app_parqueadero.tests.TestRubricaEtapas1Y2.test_2_3_entrada_automatica_omite_hora_en_python) ... ok
+test_2_3_propaga_bloqueo_de_trigger_doble_entrada (app_parqueadero.tests.TestRubricaEtapas1Y2.test_2_3_propaga_bloqueo_de_trigger_doble_entrada) ... ok
+test_2_4_consulta_hora_estado_e_historial (app_parqueadero.tests.TestRubricaEtapas1Y2.test_2_4_consulta_hora_estado_e_historial) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 26.982s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...

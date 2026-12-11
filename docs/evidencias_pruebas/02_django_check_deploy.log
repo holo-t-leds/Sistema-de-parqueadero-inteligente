@@ -1,0 +1,32 @@
+=== VERIFICACION CONFIGURACION Y DESPLIEGUE ===  
+  
+--- 1. Carga sin .env ni variables obligatorias ---  
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Users\tomas\Downloads\Sistema-de-parqueadero-inteligente-criterios-2-4\venv\lib\python3.12\site-packages\django\conf\__init__.py", line 102, in __getattr__
+    self._setup(name)
+  File "C:\Users\tomas\Downloads\Sistema-de-parqueadero-inteligente-criterios-2-4\venv\lib\python3.12\site-packages\django\conf\__init__.py", line 89, in _setup
+    self._wrapped = Settings(settings_module)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\tomas\Downloads\Sistema-de-parqueadero-inteligente-criterios-2-4\venv\lib\python3.12\site-packages\django\conf\__init__.py", line 217, in __init__
+    mod = importlib.import_module(self.SETTINGS_MODULE)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\msys64\ucrt64\lib\python3.12\importlib\__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "C:\Users\tomas\Downloads\Sistema-de-parqueadero-inteligente-criterios-2-4\proyecto_principal\settings.py", line 58, in <module>
+    SECRET_KEY = _requerir_env('SECRET_KEY')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\tomas\Downloads\Sistema-de-parqueadero-inteligente-criterios-2-4\proyecto_principal\settings.py", line 40, in _requerir_env
+    raise ImproperlyConfigured(
+django.core.exceptions.ImproperlyConfigured: Falta la variable de entorno obligatoria 'SECRET_KEY'. Configúrala en el archivo `.env` o en el entorno del sistema.
+[OK] Bloqueado con ImproperlyConfigured 
+  
+--- 2. manage.py check --deploy con DEBUG=False y variables seguras ---  
+System check identified no issues (0 silenced).
